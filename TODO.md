@@ -101,7 +101,7 @@ Each has an eyebrow + headline + subhead + empty-state body. Current drafts:
 - **OG images / rich SEO metadata** — Phase 7 dedicated section. Currently only basic titles + descriptions.
 - **Profile photo crop** — me.jpeg is 5 MB. Consider optimizing or replacing.
 - **Real interests photos** (covered above under Off-screen) — replace lucide icons with real images.
-- **Robust rate limiting** — Phase 4 ships a simple time-based rate limit (using Supabase as the store). If abuse becomes a real concern post-launch, swap to Upstash Ratelimit (free tier, well-tested edge-friendly library).
+- **Robust rate limiting** — Phase 4 ships a simple time-based rate limit (using the Firestore `contact_submissions` collection as the store). If abuse becomes a real concern post-launch, swap to Upstash Ratelimit (free tier, well-tested edge-friendly library).
 
 ---
 

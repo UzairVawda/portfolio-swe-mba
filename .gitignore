@@ -48,3 +48,11 @@ next-env.d.ts
 
 # superpowers scratch workspace
 /.superpowers
+
+# firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+# service account keys: never commit
+*-firebase-adminsdk-*.json
+service-account*.json
