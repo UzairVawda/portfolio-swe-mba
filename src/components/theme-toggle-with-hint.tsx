@@ -55,7 +55,7 @@ export function ThemeToggleWithHint() {
               Theme toggle
             </p>
             <p className="mt-1 pr-2 text-xs text-muted-foreground">
-              Defaulting to dark — tap here any time to switch.
+              Defaulting to light — tap here any time to switch.
             </p>
           </motion.div>
         ) : null}

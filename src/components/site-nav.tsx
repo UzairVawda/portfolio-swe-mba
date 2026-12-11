@@ -69,14 +69,15 @@ export function SiteNav() {
               {link.label}
             </Link>
           ))}
-          <Link
+          {/* Plain <a>: next/link would prefetch the PDF as a page and 404. */}
+          <a
             href={routes.resume}
             download={RESUME_DOWNLOAD_NAME}
             data-testid="nav-resume"
             className="text-sm text-signal transition-colors hover:text-foreground"
           >
             Résumé
-          </Link>
+          </a>
           <ThemeToggleWithHint />
           <MobileNav links={links} />
         </div>
