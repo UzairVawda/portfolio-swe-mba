@@ -21,9 +21,17 @@ vi.mock("@/lib/rate-limit", () => ({
   getClientIp: (headers: Headers) => getClientIp(headers),
 }));
 
-const getServiceSupabase = vi.fn();
-vi.mock("@/lib/supabase/server", () => ({
-  getServiceSupabase: () => getServiceSupabase(),
+const getServiceFirestore = vi.fn();
+vi.mock("@/lib/firebase/server", () => ({
+  getServiceFirestore: () => getServiceFirestore(),
+}));
+
+// Stand-ins for the Admin SDK value helpers so the route's query bounds
+// and server timestamp are observable without a real Firestore.
+const SERVER_TIMESTAMP = { __serverTimestamp: true };
+vi.mock("firebase-admin/firestore", () => ({
+  FieldValue: { serverTimestamp: () => SERVER_TIMESTAMP },
+  Timestamp: { fromMillis: (ms: number) => ({ __millis: ms }) },
 }));
 
 const sendEmail = vi.fn<
@@ -56,34 +64,37 @@ const validBody = {
   source: "mba" as const,
 };
 
-interface SupabaseResults {
-  select?: { data: unknown; error: unknown };
-  insert?: { error: unknown };
+interface FirestoreResults {
+  /** Docs the rate-limit query finds, or an error it throws. */
+  recent?: { size: number } | { error: Error };
+  /** Error thrown by the insert, if any. */
+  insertError?: Error;
 }
 
 const insertSpy = vi.fn<(payload: Record<string, unknown>) => void>(() => {});
 
-function mockSupabase({ select, insert }: SupabaseResults = {}) {
-  const selectResult = select ?? { data: [], error: null };
-  const insertResult = insert ?? { error: null };
+function mockFirestore({ recent, insertError }: FirestoreResults = {}) {
+  const recentResult = recent ?? { size: 0 };
 
-  const chain = {
-    select: vi.fn(() => chain),
-    eq: vi.fn(() => chain),
-    gte: vi.fn(() => chain),
-    limit: vi.fn(async () => selectResult),
+  const query = {
+    where: vi.fn(() => query),
+    limit: vi.fn(() => query),
+    get: vi.fn(async () => {
+      if ("error" in recentResult) throw recentResult.error;
+      return { size: recentResult.size, empty: recentResult.size === 0 };
+    }),
   };
 
   const insertFn = vi.fn(async (payload: Record<string, unknown>) => {
     insertSpy(payload);
-    return insertResult;
+    if (insertError) throw insertError;
+    return { id: "doc-1" };
   });
 
-  getServiceSupabase.mockReturnValue({
-    from: vi.fn(() => ({ ...chain, insert: insertFn })),
-  });
+  const collection = vi.fn(() => ({ ...query, add: insertFn }));
+  getServiceFirestore.mockReturnValue({ collection });
 
-  return { insertFn };
+  return { insertFn, query, collection };
 }
 
 async function readJson(res: Response) {
@@ -111,7 +122,7 @@ describe("POST /api/contact — request validation", () => {
   });
 
   it("returns 400 with issues for a schema violation", async () => {
-    mockSupabase();
+    mockFirestore();
     const res = await POST(makeRequest({ ...validBody, email: "nope" }));
     expect(res.status).toBe(400);
     const json = await readJson(res);
@@ -120,7 +131,7 @@ describe("POST /api/contact — request validation", () => {
   });
 
   it("does not touch the database when validation fails", async () => {
-    const { insertFn } = mockSupabase();
+    const { insertFn } = mockFirestore();
     await POST(makeRequest({ ...validBody, name: "" }));
     expect(insertFn).not.toHaveBeenCalled();
   });
@@ -128,7 +139,7 @@ describe("POST /api/contact — request validation", () => {
 
 describe("POST /api/contact — misconfiguration", () => {
   it("returns a structured 500 when hashIp throws (missing secret)", async () => {
-    mockSupabase();
+    mockFirestore();
     hashIp.mockImplementationOnce(() => {
       throw new Error("Missing required environment variable: RATE_LIMIT_SECRET");
     });
@@ -137,9 +148,9 @@ describe("POST /api/contact — misconfiguration", () => {
     expect((await readJson(res)).error).toMatch(/misconfigured/i);
   });
 
-  it("returns a structured 500 when the supabase client cannot be built", async () => {
-    getServiceSupabase.mockImplementationOnce(() => {
-      throw new Error("Missing required environment variable: NEXT_PUBLIC_SUPABASE_URL");
+  it("returns a structured 500 when the firestore client cannot be built", async () => {
+    getServiceFirestore.mockImplementationOnce(() => {
+      throw new Error("Missing required environment variable: FIREBASE_PRIVATE_KEY");
     });
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(500);
@@ -149,14 +160,14 @@ describe("POST /api/contact — misconfiguration", () => {
 
 describe("POST /api/contact — rate limiting", () => {
   it("returns 500 when the rate-limit query errors", async () => {
-    mockSupabase({ select: { data: null, error: { message: "db down" } } });
+    mockFirestore({ recent: { error: new Error("db down") } });
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(500);
     expect((await readJson(res)).error).toBe("Could not process request");
   });
 
   it("returns 429 when a recent submission from the same ip exists", async () => {
-    mockSupabase({ select: { data: [{ id: "prev" }], error: null } });
+    mockFirestore({ recent: { size: 1 } });
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(429);
     const json = await readJson(res);
@@ -165,24 +176,36 @@ describe("POST /api/contact — rate limiting", () => {
   });
 
   it("does not insert when rate limited", async () => {
-    const { insertFn } = mockSupabase({
-      select: { data: [{ id: "prev" }], error: null },
-    });
+    const { insertFn } = mockFirestore({ recent: { size: 1 } });
     await POST(makeRequest(validBody));
     expect(insertFn).not.toHaveBeenCalled();
   });
 });
 
+describe("POST /api/contact — rate-limit query shape", () => {
+  it("looks up the same ip_hash within the last 60 seconds", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    const { query, collection } = mockFirestore();
+    await POST(makeRequest(validBody));
+    expect(collection).toHaveBeenCalledWith("contact_submissions");
+    expect(query.where).toHaveBeenCalledWith("ip_hash", "==", "hashed-ip");
+    expect(query.where).toHaveBeenCalledWith("created_at", ">=", {
+      __millis: 1_000_000 - 60_000,
+    });
+    expect(query.limit).toHaveBeenCalledWith(1);
+  });
+});
+
 describe("POST /api/contact — persistence", () => {
   it("returns 500 when the insert fails", async () => {
-    mockSupabase({ insert: { error: { message: "constraint" } } });
+    mockFirestore({ insertError: new Error("permission denied") });
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(500);
     expect((await readJson(res)).error).toBe("Could not save message");
   });
 
   it("stores the submission with the hashed ip and parsed fields", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(
       makeRequest(
         {
@@ -203,12 +226,13 @@ describe("POST /api/contact — persistence", () => {
         source: "mba",
         ip_hash: "hashed-ip",
         user_agent: "VitestAgent/1.0",
+        created_at: SERVER_TIMESTAMP,
       }),
     );
   });
 
   it("stores null (not empty string) for omitted optional fields", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(makeRequest(validBody));
     const payload = insertSpy.mock.calls.at(-1)![0] as Record<string, unknown>;
     expect(payload.role).toBeNull();
@@ -216,14 +240,14 @@ describe("POST /api/contact — persistence", () => {
   });
 
   it("stores a null user agent when the header is absent", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(makeRequest(validBody));
     const payload = insertSpy.mock.calls.at(-1)![0] as Record<string, unknown>;
     expect(payload.user_agent).toBeNull();
   });
 
   it("truncates an oversized user-agent header to 500 chars", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(
       makeRequest(validBody, { "user-agent": "U".repeat(900) }),
     );
@@ -234,20 +258,20 @@ describe("POST /api/contact — persistence", () => {
 
 describe("POST /api/contact — success & email dispatch", () => {
   it("returns 200 ok on the happy path", async () => {
-    mockSupabase();
+    mockFirestore();
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(200);
     expect(await readJson(res)).toEqual({ ok: true });
   });
 
   it("sends both the admin notification and the visitor auto-reply", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(makeRequest(validBody));
     expect(sendEmail).toHaveBeenCalledTimes(2);
   });
 
   it("addresses the admin notification correctly with a reply-to of the sender", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(makeRequest(validBody));
     const notification = sendEmail.mock.calls[0][0] as Record<string, unknown>;
     expect(notification.to).toBe("me@uzairvawda.me");
@@ -256,7 +280,7 @@ describe("POST /api/contact — success & email dispatch", () => {
   });
 
   it("auto-replies to the sender using only their first name", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(makeRequest(validBody));
     const autoReply = sendEmail.mock.calls[1][0] as Record<string, unknown>;
     expect(autoReply.to).toBe("test@example.com");
@@ -267,14 +291,14 @@ describe("POST /api/contact — success & email dispatch", () => {
   });
 
   it("handles a single-word name in the auto-reply greeting", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(makeRequest({ ...validBody, name: "Madonna" }));
     const autoReply = sendEmail.mock.calls[1][0] as Record<string, unknown>;
     expect(autoReply.subject).toBe("Thanks for reaching out, Madonna");
   });
 
   it("includes role and reason lines in the admin notification body", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(
       makeRequest({ ...validBody, role: "Recruiter", reason: "Hiring" }),
     );
@@ -284,7 +308,7 @@ describe("POST /api/contact — success & email dispatch", () => {
   });
 
   it("omits the role/reason lines when they were not provided", async () => {
-    mockSupabase();
+    mockFirestore();
     await POST(makeRequest(validBody));
     const notification = sendEmail.mock.calls[0][0] as Record<string, unknown>;
     expect(notification.text).not.toContain("Role:");
@@ -294,7 +318,7 @@ describe("POST /api/contact — success & email dispatch", () => {
 
 describe("POST /api/contact — email failures never fail the request", () => {
   it("still returns 200 when the resend client cannot be constructed", async () => {
-    mockSupabase();
+    mockFirestore();
     getResend.mockImplementationOnce(() => {
       throw new Error("Missing required environment variable: RESEND_API_KEY");
     });
@@ -304,7 +328,7 @@ describe("POST /api/contact — email failures never fail the request", () => {
   });
 
   it("still returns 200 when one email rejects, and logs it", async () => {
-    mockSupabase();
+    mockFirestore();
     sendEmail
       .mockResolvedValueOnce({ data: { id: "ok" }, error: null })
       .mockRejectedValueOnce(new Error("resend 5xx"));
@@ -315,7 +339,7 @@ describe("POST /api/contact — email failures never fail the request", () => {
   });
 
   it("still returns 200 when both emails reject", async () => {
-    mockSupabase();
+    mockFirestore();
     sendEmail.mockRejectedValue(new Error("resend down"));
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(200);

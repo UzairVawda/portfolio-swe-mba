@@ -1,14 +1,20 @@
+import {
+  FieldValue,
+  Timestamp,
+  type Firestore,
+} from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireEnv } from "@/lib/env";
 import { getClientIp, hashIp } from "@/lib/rate-limit";
 import { getResend } from "@/lib/resend";
-import { getServiceSupabase } from "@/lib/supabase/server";
+import { getServiceFirestore } from "@/lib/firebase/server";
 import { contactSchema } from "@/lib/validation/contact";
 
 export const runtime = "nodejs";
 
 const RATE_LIMIT_WINDOW_SECONDS = 60;
+const CONTACT_COLLECTION = "contact_submissions";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -28,15 +34,15 @@ export async function POST(request: Request) {
 
   const data = parsed.data;
 
-  // hashIp + getServiceSupabase read required env vars and THROW if any
+  // hashIp + getServiceFirestore read required env vars and THROW if any
   // is missing. Without this guard a missing var surfaces as an opaque
   // 500 with an empty body — impossible to diagnose from the client.
   // Catch it here so the failure is logged with the exact variable name.
   let ipHash: string;
-  let supabase: ReturnType<typeof getServiceSupabase>;
+  let db: Firestore;
   try {
     ipHash = hashIp(getClientIp(request.headers));
-    supabase = getServiceSupabase();
+    db = getServiceFirestore();
   } catch (configError) {
     console.error("[contact] server misconfigured", configError);
     return NextResponse.json(
@@ -46,21 +52,24 @@ export async function POST(request: Request) {
   }
 
   const userAgent = request.headers.get("user-agent")?.slice(0, 500) ?? null;
+  const submissions = db.collection(CONTACT_COLLECTION);
 
   // Per-IP rate limit. One submission per minute is generous for a
-  // real human and harsh on scripts.
-  const since = new Date(
+  // real human and harsh on scripts. This query needs the composite
+  // (ip_hash, created_at) index in firestore.indexes.json.
+  const since = Timestamp.fromMillis(
     Date.now() - RATE_LIMIT_WINDOW_SECONDS * 1000,
-  ).toISOString();
+  );
 
-  const { data: recent, error: rateError } = await supabase
-    .from("contact_submissions")
-    .select("id")
-    .eq("ip_hash", ipHash)
-    .gte("created_at", since)
-    .limit(1);
-
-  if (rateError) {
+  let recentCount: number;
+  try {
+    const recent = await submissions
+      .where("ip_hash", "==", ipHash)
+      .where("created_at", ">=", since)
+      .limit(1)
+      .get();
+    recentCount = recent.size;
+  } catch (rateError) {
     console.error("[contact] rate-limit query failed", rateError);
     return NextResponse.json(
       { error: "Could not process request" },
@@ -68,7 +77,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (recent && recent.length > 0) {
+  if (recentCount > 0) {
     return NextResponse.json(
       {
         error: "Too many submissions",
@@ -79,9 +88,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const { error: insertError } = await supabase
-    .from("contact_submissions")
-    .insert({
+  try {
+    await submissions.add({
       name: data.name,
       email: data.email,
       message: data.message,
@@ -90,9 +98,9 @@ export async function POST(request: Request) {
       source: data.source,
       ip_hash: ipHash,
       user_agent: userAgent,
+      created_at: FieldValue.serverTimestamp(),
     });
-
-  if (insertError) {
+  } catch (insertError) {
     console.error("[contact] insert failed", insertError);
     return NextResponse.json(
       { error: "Could not save message" },

@@ -10,7 +10,7 @@ Two sections:
 
 - Next.js 16 (App Router) · React 19 · TypeScript
 - Tailwind CSS v4 · shadcn/ui · motion (framer-motion)
-- Supabase (Postgres + RLS) for contact form storage
+- Cloud Firestore (Firebase Admin SDK, server only; deny-all security rules) for contact form storage
 - Resend for transactional email
 - Vercel hosting · GitHub Actions CI
 - Vitest (unit) · Playwright (E2E)
@@ -20,7 +20,7 @@ Two sections:
 ```bash
 npm install
 cp .env.example .env.local
-# fill in Supabase + Resend keys
+# fill in Firebase service account + Resend keys
 npm run dev
 ```
 
@@ -36,6 +36,17 @@ Open <http://localhost:3000>.
 ## Environment variables
 
 See `.env.example`. Real values live in Vercel project settings, never committed.
+
+## Firestore
+
+`firestore.rules` (deny all client access) and `firestore.indexes.json` (the
+rate-limit index) are deployed with:
+
+```bash
+npx firebase-tools deploy --only firestore:rules,firestore:indexes --project <project-id>
+```
+
+See `LAUNCH.md` section 1 for the full setup.
 
 ## Deployment
 
