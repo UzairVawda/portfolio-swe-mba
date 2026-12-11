@@ -54,7 +54,9 @@ jobs:
 
   e2e:
     name: Playwright E2E
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.60 has no chromium build for ubuntu-latest (26.04).
+    # Move back to ubuntu-latest after upgrading Playwright to a version that supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: verify
     steps:
