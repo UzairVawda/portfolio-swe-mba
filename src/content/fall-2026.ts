@@ -185,8 +185,6 @@ export type ClassTool = {
   /** Folder name under src/app/tools/ and the URL segment. */
   slug: string;
   course: CourseCode;
-  /** Tools in the same wave ship together and share one LinkedIn post. */
-  wave: 1 | 2;
   title: string;
   /** One line under the title, and the link-preview subtitle. */
   description: string;
@@ -196,75 +194,65 @@ export type ClassTool = {
   date: string;
 };
 
-// Every class tool that has, or will have, its own folder under
-// src/app/tools/. The generic /tools/[slug] route skips these slugs, so the
-// dedicated page is the only thing that ever renders at that URL.
+// Every class tool. Each one has its own folder under src/app/tools/.
+// All share one launch date, so this order is the order /tools and the
+// homepage strip show the classes in: the posting order on LinkedIn.
 export const classTools: ClassTool[] = [
-  {
-    slug: "affordable-housing-db",
-    course: "CIS 9340",
-    wave: 1,
-    title: "Affordable Housing Database",
-    description:
-      "How our team designed, normalized and queried a housing database.",
-    kind: "case-study",
-    date: "2026-12-13",
-  },
-  {
-    slug: "normalization-checker",
-    course: "CIS 9340",
-    wave: 2,
-    title: "Normalization Checker",
-    description:
-      "Find any table's keys, normal form and BCNF split.",
-    kind: "interactive",
-    date: "2026-12-13",
-  },
-  {
-    slug: "nvidia-earnings-narrative",
-    course: "BUS 9558",
-    wave: 1,
-    title: "NVIDIA Earnings Narrative",
-    description:
-      "One NVIDIA earnings report, and the story that moved the stock.",
-    kind: "case-study",
-    date: "2026-12-13",
-  },
   {
     slug: "it-bet-evaluator",
     course: "CIS 9000",
-    wave: 2,
     title: "IT Bet Evaluator",
     description:
       "Check whether a company's IT bets fit its strategy.",
     kind: "interactive",
-    date: "2026-12-13",
+    date: "2026-12-16",
   },
   {
     slug: "thredup-it-strategy",
     course: "CIS 9000",
-    wave: 2,
     title: "ThredUp IT Strategy",
     description:
       "Our review of ThredUp's IT bets: what to back, test and cut.",
     kind: "case-study",
-    date: "2026-12-13",
+    date: "2026-12-16",
+  },
+  {
+    slug: "affordable-housing-db",
+    course: "CIS 9340",
+    title: "Affordable Housing Database",
+    description:
+      "How our team designed, normalized and queried a housing database.",
+    kind: "case-study",
+    date: "2026-12-16",
+  },
+  {
+    slug: "normalization-checker",
+    course: "CIS 9340",
+    title: "Normalization Checker",
+    description:
+      "Find any table's keys, normal form and BCNF split.",
+    kind: "interactive",
+    date: "2026-12-16",
+  },
+  {
+    slug: "nvidia-earnings-narrative",
+    course: "BUS 9558",
+    title: "NVIDIA Earnings Narrative",
+    description:
+      "One NVIDIA earnings report, and the story that moved the stock.",
+    kind: "case-study",
+    date: "2026-12-16",
   },
   {
     slug: "message-map-builder",
     course: "BUS 9558",
-    wave: 2,
     title: "Message Map Builder",
     description:
       "Plan a message: one core idea, three points, the evidence.",
     kind: "interactive",
-    date: "2026-12-13",
+    date: "2026-12-16",
   },
 ];
-
-export const dedicatedToolSlugs: ReadonlySet<string> = new Set(
-  classTools.map((tool) => tool.slug),
-);
 
 /** Looks a class tool up by slug. Throws, because a typo here is a build bug. */
 export function classTool(slug: string): ClassTool {

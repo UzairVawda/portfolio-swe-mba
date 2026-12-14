@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dedicatedToolSlugs } from "./fall-2026";
+import { classTools } from "./fall-2026";
 import { findItem, speaking, tools, trackCopy, type TrackItem } from "./track";
 
 // Both collections ship empty, so a per-item loop over the real content
@@ -79,7 +79,7 @@ describe("track collections", () => {
   it("lists only class tools that have their own page, and no speaking", () => {
     expect(tools.length).toBeGreaterThan(0);
     for (const item of tools) {
-      expect(dedicatedToolSlugs.has(item.slug), item.slug).toBe(true);
+      expect(classTools.some((t) => t.slug === item.slug), item.slug).toBe(true);
     }
     expect(speaking).toEqual([]);
   });

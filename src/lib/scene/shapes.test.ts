@@ -4,7 +4,6 @@ import {
   dispersedPoints,
   icosahedronEdges,
   icosahedronPoints,
-  spherePoints,
 } from "./shapes";
 
 function radius(arr: Float32Array, i: number): number {
@@ -53,23 +52,6 @@ describe("icosahedronEdges", () => {
     expect(Array.from(icosahedronEdges())).toEqual(
       Array.from(icosahedronEdges()),
     );
-  });
-});
-
-describe("spherePoints", () => {
-  it("returns n*3 values", () => {
-    expect(spherePoints(500)).toHaveLength(1500);
-  });
-
-  it("places points on the unit sphere", () => {
-    const pts = spherePoints(500);
-    for (let i = 0; i < 500; i++) {
-      expect(radius(pts, i)).toBeCloseTo(1, 1);
-    }
-  });
-
-  it("is deterministic", () => {
-    expect(Array.from(spherePoints(50))).toEqual(Array.from(spherePoints(50)));
   });
 });
 

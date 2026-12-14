@@ -29,9 +29,7 @@ export type TermGroup = {
  * comes first, then the tool.
  */
 export function groupByTerm(list: readonly ClassTool[]): TermGroup[] {
-  const newestFirst = [...list].sort(
-    (a, b) => b.date.localeCompare(a.date) || b.wave - a.wave,
-  );
+  const newestFirst = [...list].sort((a, b) => b.date.localeCompare(a.date));
 
   const terms = new Map<string, Map<Course["code"], ClassTool[]>>();
   for (const tool of newestFirst) {

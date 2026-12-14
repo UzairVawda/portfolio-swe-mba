@@ -6,20 +6,20 @@ Read this before working on any tool under `src/app/tools/`. Each tool folder ha
 
 Uzair is a software engineer pivoting into product, strategy and BizOps while doing a part-time MBA at Baruch's Zicklin School. The site promises "one shippable tool per class." These are the first ones, from Fall 2026:
 
-| Slug | Class | Wave | Kind |
-|---|---|---|---|
-| `affordable-housing-db` | CIS 9340 Database Management Systems | 1 | Case study: interactive tour of the team's database |
-| `normalization-checker` | CIS 9340 Database Management Systems | 2 | Interactive tool: keys, normal form and BCNF split for any table |
-| `nvidia-earnings-narrative` | BUS 9558 Strategic Business Communication | 1 | Mostly static case-study timeline |
-| `it-bet-evaluator` | CIS 9000 IT Strategy | 2 | Interactive tool anyone can use on any company |
-| `thredup-it-strategy` | CIS 9000 IT Strategy | 2 | Case study: the team's ThredUp review, read-only |
-| `message-map-builder` | BUS 9558 Strategic Business Communication | 2 | Interactive tool anyone can use |
+| Slug | Class | Kind |
+|---|---|---|
+| `affordable-housing-db` | CIS 9340 Database Management Systems | Case study: interactive tour of the team's database |
+| `normalization-checker` | CIS 9340 Database Management Systems | Interactive tool: keys, normal form and BCNF split for any table |
+| `nvidia-earnings-narrative` | BUS 9558 Strategic Business Communication | Mostly static case-study timeline |
+| `it-bet-evaluator` | CIS 9000 IT Strategy | Interactive tool anyone can use on any company |
+| `thredup-it-strategy` | CIS 9000 IT Strategy | Case study: the team's ThredUp review, read-only |
+| `message-map-builder` | BUS 9558 Strategic Business Communication | Interactive tool anyone can use |
 
-Each wave ships together and gets its own LinkedIn post. Wave 1 target: end of December 2026 / early January 2027. Build tools one at a time; ask Uzair for each tool's source material when starting it. Audience, in order: product hiring managers, strategy/BizOps and consulting people, Baruch and Drexel classmates and alumni. Most visitors arrive from LinkedIn and give a page about a minute, so every tool must show something useful before asking for input.
+All six ship together in one release. Build tools one at a time; ask Uzair for each tool's source material when starting it. Audience, in order: product hiring managers, strategy/BizOps and consulting people, Baruch and Drexel classmates and alumni. Most visitors arrive from LinkedIn and give a page about a minute, so every tool must show something useful before asking for input.
 
 ## Status (updated 2026-12-13, night)
 
-Branch `wave-1-tools`, pushed to origin. Not merged to `main`; nothing is live. All checks pass: lint, typecheck, 498 Vitest, 94 Playwright (the Playwright run includes a production build).
+Branch `wave-1-tools`, pushed to origin. Not merged to `main`; nothing is live. All checks pass: lint, typecheck, 480 Vitest, 95 Playwright (the Playwright run includes a production build).
 
 Each class now has one **case study** (the team's own work, read-only) and one **tool** (works on the visitor's own input):
 
@@ -29,7 +29,7 @@ Each class now has one **case study** (the team's own work, read-only) and one *
 | CIS 9000 | `thredup-it-strategy` | `it-bet-evaluator` |
 | BUS 9558 | `nvidia-earnings-narrative` | `message-map-builder` |
 
-Each case study ends with a "Run it yourself" link into its tool via `?preset=`. Registry: `classTools` in `src/content/fall-2026.ts` (fields `kind`, `date`, `wave`; `Course.term`).
+Each case study ends with a "Run it yourself" link into its tool via `?preset=`. Registry: `classTools` in `src/content/fall-2026.ts` (fields `kind`, `date`; `Course.term`).
 
 **Done this session**
 - Layout polish pass on the tool frame and the four original tools (ERD full width, 2-column flags/checks, phone scroll hints).
@@ -43,6 +43,7 @@ Each case study ends with a "Run it yourself" link into its tool via `?preset=`.
 0. ~~Bug: Tools nav link landed with the h1 under the sticky header.~~ Fixed 2026-12-14: Next's `scrollIntoView()` on client navigation ignored the header; `html` now has `scroll-padding-top: calc(4rem + 1px)` in `globals.css`. Regression test `e2e/nav-scroll.spec.ts`.
    - 2026-12-14: the homepage "What's next" box (dated list + Tools/Speaking links, below Contact) became a compact "MBA track" strip above Contact: one card per class linking its case study and tool, plus "All tools" (`src/components/sections/track.tsx`). New draft copy in `trackCopy.section` needs Uzair's review.
    - 2026-12-14: IT Bet Evaluator shows only the top 5 "Questions I'd ask the CIO" (`MAX_QUESTIONS`, ranked by `QUESTION_PRIORITY` in `src/content/tools/it-bet-evaluator.ts`, one per flag kind before any repeats). The ranking is a judgement call for Uzair to confirm.
+   - 2026-12-14 cleanup: removed the generic `/tools/[slug]` route, the `wave` field, unused helpers (`optionalEnv`, `spherePoints`), the default Next.js SVGs and `docs/superpowers/`; rewrote `TODO.md`; new /tools headline "A case study and a tool from every class."
    - 2026-12-14 density pass on every tool page: ThredUp case study leads with an "Our calls" table (Back/Test/Keep/Cut), red flags folded into collapsed bet cards, no export. IT Bet Evaluator: answered lenses start folded ("Show answers"), red flags grouped by rule with the reason behind "Why this is a flag", bet card details collapsed (7,742px to about 5,050px). Message Map Builder: failing checks keep full rows, passing ones shrink to tags. Shared "Where the takeaways show up" is unboxed columns instead of cards. Housing DB, Normalization Checker and NVIDIA were already structured; only the shared block changed there.
 1. Uzair reviews copy and judgement calls:
    - `/tools` headline: "One shippable tool per class." no longer matches (case study + tool per class). Uzair hasn't decided on new wording.
@@ -52,7 +53,7 @@ Each case study ends with a "Run it yourself" link into its tool via `?preset=`.
    - Whether to credit Kinjal Prajapati (on the CIS 9000 midterm, not the final deck).
    - Ross & Weill's six decisions and Piccoli's four barriers against the course readings.
 2. Real publish dates: every `classTools` entry has the placeholder `date: "2026-12-13"`.
-3. Decide release shape: waves 1 and 2 as one release or two LinkedIn posts. Wave 1 is now the two original case studies (housing, NVIDIA); wave 2 is the three tools plus the ThredUp case study.
+3. ~~Release shape~~ Decided 2026-12-14: all six go live together on Wed 2026-12-16 (every `classTools` date is 2026-12-16; list order = display order, CIS 9000 first). One LinkedIn post per class: CIS 9000 on Wednesday, CIS 9340 and BUS 9558 dates to be decided.
 4. Open a PR to `main`; merging deploys to production.
 
 **Source material (Google Drive, read with the Drive connector; never commit):**
@@ -65,8 +66,8 @@ Each case study ends with a "Run it yourself" link into its tool via `?preset=`.
 ## Before writing code
 
 - Read the repo's `AGENTS.md`. This is Next.js 16; check `node_modules/next/dist/docs/` before using any routing or metadata API.
-- Routing: `src/app/tools/[slug]/page.tsx` renders a summary card for each item in `tools` (`src/content/track.ts`) with `dynamicParams = false`. Each tool gets a static folder `src/app/tools/<slug>/page.tsx`. Confirm in the Next 16 docs that the static segment wins and that listing the same slug in `track.ts` does not cause a build conflict. If it does, have `generateStaticParams` skip slugs that have their own folder.
-- Work on a feature branch per wave. Pushes to `main` auto-deploy to Vercel production.
+- Routing: every tool is a static folder `src/app/tools/<slug>/` with its own `page.tsx` and `opengraph-image.tsx`. There is no generic `/tools/[slug]` route (removed 2026-12-14); an unknown slug 404s.
+- Work on a feature branch. Pushes to `main` auto-deploy to Vercel production.
 
 ## Architecture rules
 
@@ -82,7 +83,7 @@ Each case study ends with a "Run it yourself" link into its tool via `?preset=`.
 - **Export.** Build one shared helper in `src/components/tools/export/` for PNG and PDF. Propose a library (for example `html-to-image` for PNG, a print stylesheet or a small PDF lib for PDF) and confirm with Uzair before adding a dependency.
 - **Open Graph.** The static tool route needs its own `opengraph-image.tsx`; reuse `src/app/og/card.tsx`. The LinkedIn link preview matters.
 - **Tests.** Vitest for logic (scoring, rule checks, URL encode/decode, preset validity). One Playwright spec per tool in `e2e/` covering: page loads, preset renders, the main interaction, export button. Match the style of the existing tests.
-- **Publishing.** Add the `TrackItem` to `tools` in `src/content/track.ts` only when the tool is finished (repo rule: nothing is listed before it is built). Also update `trackCopy.tools.body`, which still describes "an IT maturity assessment, a market-sizing dashboard".
+- **Publishing.** Register the tool in `classTools` (`src/content/fall-2026.ts`) only when it is finished (repo rule: nothing is listed before it is built). That one entry feeds /tools, the nav count, the sitemap and the homepage strip.
 
 ## Every tool page, top to bottom
 

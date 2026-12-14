@@ -71,11 +71,7 @@ Remove these if they're still there (Supabase is no longer used):
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
 
-## 3. Drop the resume
-
-Save the actual file at `public/resume.pdf` so the `/mba/about` Resume link resolves. Until then it 404s.
-
-## 4. Self-host Umami (analytics)
+## 3. Self-host Umami (analytics)
 
 Umami is a separate Vercel project that needs its own Postgres database. Firestore can't be used here, and this site no longer has a Postgres database, so if you add Umami you'll need a separate Postgres host. Steps:
 
@@ -92,7 +88,7 @@ Umami is a separate Vercel project that needs its own Postgres database. Firesto
 
 Deferring Umami until post-launch is also fine — Vercel's built-in analytics covers the basics.
 
-## 5. DNS migration (uzairvawda.me → Vercel)
+## 4. DNS migration (uzairvawda.me → Vercel)
 
 When you're ready to flip from the old GitHub Pages site:
 
@@ -108,28 +104,28 @@ When you're ready to flip from the old GitHub Pages site:
 
 The Resend DNS records on `send.uzairvawda.me` and `resend._domainkey` should stay — they're independent of the root.
 
-## 6. Final QA pass
+## 5. Final QA pass
 
 Before announcing:
 
 - [ ] Real submission through the contact form on production → document in Firestore `contact_submissions` + email in inbox
 - [ ] Rate limit kicks in on second submission within 60s
 - [ ] Validation errors render (try empty submit, bad email)
-- [ ] Both `/` and `/mba` render correctly in light and dark
-- [ ] Mobile (~375px wide) reads cleanly all the way down both pages
+- [ ] `/`, `/tools` and every tool page render correctly in light and dark
+- [ ] Mobile (~375px wide) reads cleanly all the way down the home page and each tool page
 - [ ] Theme toggle persists across reloads
 - [ ] First-visit hint appears (clear `localStorage`), dismisses correctly
 - [ ] All section nav links scroll smoothly on the SWE page (#about, #experience, #skills, #projects, #education, #off-screen)
-- [ ] MBA nav (Tools/Journal/Speaking/About) all reachable from desktop and mobile sheet
+- [ ] Nav links (Work, Tools, About, Contact) reachable from desktop and the mobile sheet
 - [ ] Resume link downloads the PDF
 - [ ] LinkedIn / GitHub external links open in new tab
 - [ ] OG preview looks right — use https://www.opengraph.xyz/ or Slack/LinkedIn preview
 - [ ] sitemap.xml resolves at `uzairvawda.me/sitemap.xml`
 - [ ] robots.txt resolves at `uzairvawda.me/robots.txt` (and disallows `/api/`)
-- [ ] No console errors on either page
+- [ ] No console errors on any page
 - [ ] Lighthouse run on production URL: aim for 90+ on Performance, Accessibility, Best Practices, SEO
 
-## 7. After launch
+## 6. After launch
 
 - Submit sitemap to Google Search Console
 - Submit sitemap to Bing Webmaster Tools (optional)

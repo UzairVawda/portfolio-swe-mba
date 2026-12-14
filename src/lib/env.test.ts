@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { optionalEnv, requireEnv } from "./env";
+import { requireEnv } from "./env";
 
 // requireEnv caches by name across the whole process, so every test uses a
 // unique variable name to avoid cross-test cache bleed.
@@ -59,23 +59,3 @@ describe("requireEnv", () => {
   });
 });
 
-describe("optionalEnv", () => {
-  let name: string;
-  beforeEach(() => {
-    name = freshName();
-  });
-
-  it("returns undefined when the variable is missing", () => {
-    expect(optionalEnv(name)).toBeUndefined();
-  });
-
-  it("returns undefined when the variable is an empty string", () => {
-    setEnv(name, "");
-    expect(optionalEnv(name)).toBeUndefined();
-  });
-
-  it("returns the value when set", () => {
-    setEnv(name, "present");
-    expect(optionalEnv(name)).toBe("present");
-  });
-});

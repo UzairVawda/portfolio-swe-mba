@@ -1,4 +1,4 @@
-// Normalization Checker (CIS 9340, wave 2): the logic and the presets.
+// Normalization Checker (CIS 9340): the logic and the presets.
 //
 // Everything here is plain set maths over column names: attribute closure,
 // candidate keys, the normal-form tests and a BCNF decomposition. No UI, so

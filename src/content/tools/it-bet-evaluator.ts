@@ -21,7 +21,6 @@ export const RATINGS = [
 ] as const;
 
 export const LEVELS = ["low", "medium", "high"] as const;
-export type Level = (typeof LEVELS)[number];
 
 export const CHANGE_TYPES = [
   { value: "none", label: "None", hint: "The technology goes in; nothing about the work changes." },

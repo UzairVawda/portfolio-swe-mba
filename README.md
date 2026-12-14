@@ -2,9 +2,9 @@
 
 Personal portfolio for [uzairvawda.me](https://uzairvawda.me) — software engineer + MBA candidate.
 
-Two sections:
-- **`/`** — main SWE portfolio (experience, skills, projects)
-- **`/mba`** — MBA consulting pivot: tools shipped per class, journal, speaking, about
+- **`/`** — the portfolio: about, experience, work, skills, education, the MBA track, contact
+- **`/tools`** — a case study and an interactive tool from each MBA class (`src/app/tools/`)
+- **`/speaking`** — talks and panels, listed once written up (empty for now)
 
 ## Stack
 
@@ -32,6 +32,9 @@ Open <http://localhost:3000>.
 - `npm run build` — production build
 - `npm start` — serve production build
 - `npm run lint` — ESLint
+- `npm run typecheck` — TypeScript
+- `npm test` — Vitest
+- `npm run test:e2e` — Playwright (builds and serves the site on port 3100)
 
 ## Environment variables
 

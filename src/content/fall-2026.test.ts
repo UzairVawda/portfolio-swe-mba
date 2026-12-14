@@ -8,7 +8,6 @@ import {
   classTool,
   classTools,
   courses,
-  dedicatedToolSlugs,
   type Course,
   type Takeaway,
 } from "./fall-2026";
@@ -99,7 +98,7 @@ describe("the takeaway guards themselves", () => {
 describe("classTools", () => {
   it("has url-safe, unique slugs", () => {
     for (const tool of classTools) expect(tool.slug).toMatch(SLUG);
-    expect(dedicatedToolSlugs.size).toBe(classTools.length);
+    expect(new Set(classTools.map((t) => t.slug)).size).toBe(classTools.length);
   });
 
   it("points every tool at a real course", () => {
@@ -119,15 +118,16 @@ describe("classTools", () => {
     }
   });
 
-  // The other direction: a dedicated page that is not registered would also be
-  // prerendered by /tools/[slug] if it were ever listed in track.ts.
+  // The other direction: a tool page that isn't registered would be missing
+  // from /tools, the nav count and the sitemap.
   it("registers every dedicated page folder under src/app/tools", () => {
     const folders = readdirSync(toolsDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith("["))
       .filter((entry) => existsSync(path.join(toolsDir, entry.name, "page.tsx")))
       .map((entry) => entry.name);
 
-    for (const folder of folders) expect(dedicatedToolSlugs.has(folder)).toBe(true);
+    const slugs = classTools.map((t) => t.slug);
+    for (const folder of folders) expect(slugs).toContain(folder);
   });
 
   it("looks a tool up by slug and throws on a typo", () => {

@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ClassToolPage, listNames } from "@/components/tools/class-tool-page";
 import { classTool, classTools, courses } from "@/content/fall-2026";
-import type { TrackItem } from "@/content/track";
 import { routes } from "@/lib/routes";
 
 const captured = vi.hoisted(() => [] as { element: unknown; options: unknown }[]);
@@ -130,26 +129,5 @@ describe("classToolMetadata and classToolOgImage", () => {
     expect(markup).toContain(tool.description);
     expect(markup).toContain("CIS 9340");
     expect(captured[0].options).toEqual({ width: 1200, height: 630 });
-  });
-});
-
-describe("/tools/[slug] with a class tool listed in track.ts", () => {
-  it("leaves dedicated slugs to their own folder", async () => {
-    vi.resetModules();
-    vi.doMock("@/content/track", async (importOriginal) => {
-      const actual = await importOriginal<typeof import("@/content/track")>();
-      const listed: TrackItem[] = [
-        { slug: "nvidia-earnings-narrative", title: "NVIDIA", date: "2027-01-05", blurb: "A class tool with its own page folder." },
-        { slug: "some-generic-tool", title: "Generic", date: "2026-06-01", blurb: "A tool that only has a summary card." },
-      ];
-      return { ...actual, tools: listed };
-    });
-
-    const page = await import("@/app/tools/[slug]/page");
-    const image = await import("@/app/tools/[slug]/opengraph-image");
-
-    expect(page.generateStaticParams()).toEqual([{ slug: "some-generic-tool" }]);
-    expect(image.generateStaticParams()).toEqual([{ slug: "some-generic-tool" }]);
-    vi.doUnmock("@/content/track");
   });
 });

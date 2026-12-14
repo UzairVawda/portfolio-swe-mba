@@ -3,7 +3,6 @@
 Read `../CLAUDE.md` first for shared rules, the page template and the course takeaways.
 
 - **Route:** `/tools/nvidia-earnings-narrative`
-- **Wave:** 1
 - **Team credit:** Zainab Barko, Kathryn Blitz, Steven Chang, Albert Chen, Toby Chen, Uzair Vawda
 - **Sibling tool:** `message-map-builder` (same class). Link to its NVIDIA preset at the end.
 

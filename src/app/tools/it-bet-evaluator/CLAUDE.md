@@ -3,7 +3,6 @@
 Read `../CLAUDE.md` first for shared rules, the page template and the course takeaways.
 
 - **Route:** `/tools/it-bet-evaluator`
-- **Wave:** 2
 - **Team credit:** Baxter Norman, Guadalupe Torres, Uzair Vawda (the ThredUp preset comes from our team consulting project)
 
 ## Split (2026-12-13)

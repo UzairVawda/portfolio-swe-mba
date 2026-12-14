@@ -56,16 +56,15 @@ describe("groupByTerm", () => {
     slug: string,
     course: ClassTool["course"],
     date: string,
-    wave: 1 | 2,
     kind: ClassTool["kind"] = "interactive",
-  ): ClassTool => ({ slug, course, date, wave, title: slug, description: slug, kind });
+  ): ClassTool => ({ slug, course, date, title: slug, description: slug, kind });
 
   it("leads with the class of the newest work, case study first inside a class", () => {
     const [fall] = groupByTerm([
-      tool("a", "CIS 9340", "2026-12-01", 1),
-      tool("b", "BUS 9558", "2026-12-01", 1, "case-study"),
-      tool("c", "BUS 9558", "2026-12-01", 2),
-      tool("d", "CIS 9000", "2026-12-20", 2),
+      tool("a", "CIS 9340", "2026-11-01"),
+      tool("b", "BUS 9558", "2026-12-01", "case-study"),
+      tool("c", "BUS 9558", "2026-12-01"),
+      tool("d", "CIS 9000", "2026-12-20"),
     ]);
     expect(fall.term).toBe("Fall 2026");
     expect(fall.classes.map((c) => c.course.code)).toEqual(["CIS 9000", "BUS 9558", "CIS 9340"]);

@@ -33,10 +33,9 @@ export type TrackItem = {
 //
 // The class tools are the tools collection. Their registry in fall-2026.ts
 // owns the title, date and description, so the /tools card, the nav, the
-// sitemap and the tool page itself all read the same entry. Newest first;
-// on a tie, the later wave leads.
+// sitemap and the tool page itself all read the same entry. Newest first.
 export const tools: TrackItem[] = [...classTools]
-  .sort((a, b) => b.date.localeCompare(a.date) || b.wave - a.wave)
+  .sort((a, b) => b.date.localeCompare(a.date))
   .map((tool) => ({
     slug: tool.slug,
     title: tool.title,
@@ -52,8 +51,8 @@ export const trackCopy = {
     body: "Evenings are a part-time MBA at Baruch's Zicklin School. Each class gets a case study of our team's work and a tool you can try on your own problem.",
   },
   tools: {
-    heading: "One shippable tool per class.",
-    body: "Each class ends in something you can open and use, built from the team project with what the class taught me alongside it. Nothing you type leaves your browser.",
+    heading: "A case study and a tool from every class.",
+    body: "The case study walks through what our team built. The tool lets you run the same thinking on your own work. Nothing you type leaves your browser.",
     empty: {
       title: "No tools published yet.",
       body: "The first one goes up when the first one is finished. Nothing is listed here before it is built.",

@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-import { dedicatedToolSlugs } from "../src/content/fall-2026";
 import { speaking, tools, trackCopy } from "../src/content/track";
 
 // Expectations are derived from the real collections rather than hardcoded, so
@@ -112,18 +111,17 @@ test.describe("item permalinks", () => {
         await page.getByTestId("gallery-item").filter({ hasText: item.title }).click();
 
         await expect(page).toHaveURL(new RegExp(`${path}/${item.slug}$`));
-        // Class tools have their own page and frame; anything else uses the
-        // generic permalink.
-        const dedicated = dedicatedToolSlugs.has(item.slug);
+        // Tools have their own page and frame; speaking uses the permalink.
+        const isTool = path === "/tools";
         const detail = page.getByTestId(
-          dedicated ? "page-class-tool" : "page-track-item",
+          isTool ? "page-class-tool" : "page-track-item",
         );
         await expect(detail).toBeVisible();
         await expect(page.locator("h1")).toHaveText(item.title);
         await expect(detail).toContainText(item.blurb);
 
         await page
-          .getByTestId(dedicated ? "tool-back" : "track-item-back")
+          .getByTestId(isTool ? "tool-back" : "track-item-back")
           .click();
         await expect(page.getByTestId(testId)).toBeVisible();
       });

@@ -13,7 +13,3 @@ export function requireEnv(name: string): string {
   cache.set(name, value);
   return value;
 }
-
-export function optionalEnv(name: string): string | undefined {
-  return process.env[name] || undefined;
-}

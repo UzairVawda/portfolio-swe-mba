@@ -3,7 +3,6 @@
 Read `../CLAUDE.md` first for shared rules, the page template and the course takeaways.
 
 - **Route:** `/tools/thredup-it-strategy`
-- **Wave:** 2
 - **Kind:** case study, the CIS 9000 counterpart to `nvidia-earnings-narrative`. The interactive tool is `it-bet-evaluator`.
 - **Team credit:** Baxter Norman, Guadalupe Torres, Uzair Vawda
 
