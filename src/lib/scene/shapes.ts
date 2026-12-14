@@ -63,22 +63,6 @@ export function icosahedronEdges(): Float32Array {
   return out;
 }
 
-// Even distribution on the unit sphere via the Fibonacci lattice.
-export function spherePoints(n: number): Float32Array {
-  const out = new Float32Array(n * 3);
-  if (n === 0) return out;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < n; i++) {
-    const y = 1 - (i / Math.max(1, n - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = golden * i;
-    out[i * 3] = Math.cos(theta) * r;
-    out[i * 3 + 1] = y;
-    out[i * 3 + 2] = Math.sin(theta) * r;
-  }
-  return out;
-}
-
 // Random cloud filling a box of half-extent `spread`, deterministic per seed.
 export function dispersedPoints(n: number, seed: number, spread = 3): Float32Array {
   const out = new Float32Array(n * 3);

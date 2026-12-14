@@ -11,7 +11,6 @@ vi.mock("@/lib/env", () => ({
     };
     return values[name] ?? `env:${name}`;
   }),
-  optionalEnv: vi.fn(() => undefined),
 }));
 
 const hashIp = vi.fn<(ip: string) => string>(() => "hashed-ip");

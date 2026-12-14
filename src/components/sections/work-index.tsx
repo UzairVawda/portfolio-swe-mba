@@ -138,6 +138,7 @@ export function WorkIndexSection() {
                 </span>
                 {project.helpWanted}
               </p>
+              {project.links.length > 0 && (
               <div className="flex flex-wrap items-center gap-4">
                 {project.links.map((link) => (
                   <Link
@@ -151,6 +152,7 @@ export function WorkIndexSection() {
                   </Link>
                 ))}
               </div>
+              )}
             </Row>
           ))}
 

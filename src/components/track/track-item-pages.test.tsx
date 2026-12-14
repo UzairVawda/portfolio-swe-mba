@@ -1,7 +1,8 @@
-// The two permalink routes, /tools/[slug] and /speaking/[slug].
+// The /speaking/[slug] permalink route. Tools have no generic permalink: each
+// class tool has its own folder under src/app/tools/.
 //
-// Both real collections are empty today, so there is no slug that resolves in
-// production and every real request 404s — that is asserted at the bottom, and
+// Speaking is empty today, so there is no slug that resolves in production
+// and every real request 404s — that is asserted at the bottom, and
 // in e2e against the built site. Everything above it mocks the content module
 // with fixtures, because a test that only ever visits a nonexistent slug and
 // sees a 404 proves the routes work exactly as well as an empty file would.
@@ -48,7 +49,6 @@ vi.mock("@/content/track", async (importOriginal) => {
 });
 
 const { trackCopy } = await import("@/content/track");
-const toolsRoute = await import("@/app/tools/[slug]/page");
 const speakingRoute = await import("@/app/speaking/[slug]/page");
 
 function parse(markup: string): HTMLElement {
@@ -66,14 +66,6 @@ async function renderRoute(
 
 const routes = [
   {
-    name: "/tools/[slug]",
-    module: toolsRoute,
-    items: fixtures.toolFixtures as TrackItem[],
-    otherSlug: fixtures.speakingFixtures[0].slug,
-    backHref: "/tools",
-    backLabel: trackCopy.tools.heading,
-  },
-  {
     name: "/speaking/[slug]",
     module: speakingRoute,
     items: fixtures.speakingFixtures as TrackItem[],
@@ -82,10 +74,6 @@ const routes = [
     backLabel: trackCopy.speaking.heading,
   },
 ] as const;
-
-it("covers both permalink routes", () => {
-  expect(routes).toHaveLength(2);
-});
 
 describe.each(routes)(
   "$name",
@@ -162,16 +150,12 @@ describe.each(routes)(
   },
 );
 
-// What a visitor actually gets today, with the real collections.
-describe("with the real, empty collections", () => {
-  it("prerenders no item pages at all", async () => {
+// What a visitor actually gets today, with the real collection.
+describe("with the real collection", () => {
+  it("prerenders no speaking pages yet", async () => {
     const real = await vi.importActual<typeof import("@/content/track")>(
       "@/content/track",
     );
-
-    expect(real.tools).toHaveLength(0);
     expect(real.speaking).toHaveLength(0);
-    expect(real.tools.map((item) => ({ slug: item.slug }))).toEqual([]);
-    expect(real.speaking.map((item) => ({ slug: item.slug }))).toEqual([]);
   });
 });

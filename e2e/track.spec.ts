@@ -111,13 +111,18 @@ test.describe("item permalinks", () => {
         await page.getByTestId("gallery-item").filter({ hasText: item.title }).click();
 
         await expect(page).toHaveURL(new RegExp(`${path}/${item.slug}$`));
-        await expect(page.getByTestId("page-track-item")).toBeVisible();
-        await expect(page.locator("h1")).toHaveText(item.title);
-        await expect(page.getByTestId("page-track-item")).toContainText(
-          item.blurb,
+        // Tools have their own page and frame; speaking uses the permalink.
+        const isTool = path === "/tools";
+        const detail = page.getByTestId(
+          isTool ? "page-class-tool" : "page-track-item",
         );
+        await expect(detail).toBeVisible();
+        await expect(page.locator("h1")).toHaveText(item.title);
+        await expect(detail).toContainText(item.blurb);
 
-        await page.getByTestId("track-item-back").click();
+        await page
+          .getByTestId(isTool ? "tool-back" : "track-item-back")
+          .click();
         await expect(page.getByTestId(testId)).toBeVisible();
       });
     }

@@ -222,7 +222,7 @@ export const projects: Project[] = [
     stack: ["React", "TailwindCSS", "Stripe", "Firestore"],
     helpWanted:
       "I would happily talk to anyone who has built a two-sided marketplace — especially about cold-starting the supply side.",
-    links: [{ label: "Site", href: "https://jhparking.app" }],
+    links: [],
   },
   {
     name: "MatAI",

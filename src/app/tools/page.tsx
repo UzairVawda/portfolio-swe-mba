@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
-import { TrackGallery } from "@/components/track/track-gallery";
-import { tools, trackCopy } from "@/content/track";
-import { toolItem } from "@/lib/routes";
+import { ToolsIndex } from "@/components/tools/tools-index";
+import { trackCopy } from "@/content/track";
 
 export const metadata: Metadata = {
   title: "Tools",
@@ -10,14 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ToolsPage() {
-  return (
-    <TrackGallery
-      items={tools}
-      hrefFor={toolItem}
-      heading={trackCopy.tools.heading}
-      body={trackCopy.tools.body}
-      empty={trackCopy.tools.empty}
-      testId="page-tools"
-    />
-  );
+  return <ToolsIndex />;
 }

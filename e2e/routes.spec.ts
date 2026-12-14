@@ -113,8 +113,8 @@ test.describe("route smoke tests", () => {
       "section-skills",
       "section-education",
       "section-interests",
-      "section-contact",
       "section-track",
+      "section-contact",
     ]);
   });
 
@@ -164,15 +164,9 @@ test.describe("route smoke tests", () => {
       speaking.length > 0 ? 1 : 0,
     );
 
-    // The track section links into both galleries regardless: a reader who
-    // got that far has the context for an empty page; a nav click does not.
-    await expect(page.getByTestId("track-link-tools")).toHaveAttribute(
-      "href",
-      "/tools",
-    );
-    await expect(page.getByTestId("track-link-speaking")).toHaveAttribute(
-      "href",
-      "/speaking",
+    // The track section points into /tools whenever there are tools to show.
+    await expect(page.getByTestId("track-link-tools")).toHaveCount(
+      tools.length > 0 ? 1 : 0,
     );
   });
 

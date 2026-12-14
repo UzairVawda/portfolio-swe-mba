@@ -44,6 +44,16 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // .sql files import as plain text: the in-browser database tool loads its
+  // schema and seed from src/content/tools/affordable-housing-db.sql.
+  turbopack: {
+    rules: {
+      "*.sql": {
+        loaders: [require.resolve("./loaders/sql-text-loader.cjs")],
+        as: "*.js",
+      },
+    },
+  },
   images: {
     // Serve AVIF (smallest) with a WebP fallback. next/image picks the
     // best format the requesting browser supports and resizes to the

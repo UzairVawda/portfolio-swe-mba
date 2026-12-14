@@ -34,6 +34,11 @@ export function toolItem(slug: string): string {
   return `${routes.tools}/${slug}`;
 }
 
+/** A class tool opened on one of its presets, e.g. the message map for NVIDIA. */
+export function toolPreset(slug: string, preset: string): string {
+  return `${toolItem(slug)}?preset=${encodeURIComponent(preset)}`;
+}
+
 export function speakingItem(slug: string): string {
   return `${routes.speaking}/${slug}`;
 }

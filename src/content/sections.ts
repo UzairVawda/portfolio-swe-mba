@@ -12,8 +12,8 @@ export const sectionOrder = [
   "skills",
   "education",
   "interests",
-  "contact",
   "track",
+  "contact",
 ] as const;
 
 export type SectionId = (typeof sectionOrder)[number];
@@ -26,7 +26,7 @@ export const sectionLabel: Record<SectionId, string> = {
   education: "Education & Certifications",
   interests: "Off-screen",
   contact: "Let's talk",
-  track: "What's next",
+  track: "MBA track",
 };
 
 export function eyebrow(id: SectionId): string {

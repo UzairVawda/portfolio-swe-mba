@@ -1,9 +1,10 @@
-// The three Open Graph image routes.
+// The root and /speaking/[slug] Open Graph image routes. Each class tool has
+// its own opengraph-image.tsx in its folder.
 //
-// Both real collections are empty today, so no slug resolves in production and
+// Speaking is empty today, so no slug resolves in production and
 // a test that only ever asked for a nonexistent one would prove nothing beyond
 // the fallback copy. The collections are therefore mocked with fixtures, and
-// the real, empty ones are asserted separately at the bottom.
+// the real, empty one is asserted separately at the bottom.
 //
 // Nothing here checks "a 200 image came back" — a blank card would pass that.
 // `next/og` is mocked so the element tree and the options actually handed to
@@ -78,7 +79,6 @@ vi.mock("@/content/track", async (importOriginal) => {
 });
 
 const rootRoute = await import("@/app/opengraph-image");
-const toolsRoute = await import("@/app/tools/[slug]/opengraph-image");
 const speakingRoute = await import("@/app/speaking/[slug]/opengraph-image");
 
 const t = tokens.dark;
@@ -137,16 +137,6 @@ describe("/opengraph-image (root)", () => {
 
 const itemRoutes = [
   {
-    name: "/tools/[slug]/opengraph-image",
-    module: toolsRoute,
-    collection: fixtures.toolFixtures as TrackItem[],
-    items: fixtures.toolFixtures as TrackItem[],
-    eyebrow: "tools",
-    fallbackTitle: "Tools",
-    fallbackSubtitle: "One shippable tool per class.",
-    otherSlug: fixtures.speakingFixtures[0].slug,
-  },
-  {
     name: "/speaking/[slug]/opengraph-image",
     module: speakingRoute,
     collection: fixtures.speakingFixtures as unknown as TrackItem[],
@@ -158,10 +148,6 @@ const itemRoutes = [
     otherSlug: fixtures.toolFixtures[0].slug,
   },
 ] as const;
-
-it("covers both per-item image routes", () => {
-  expect(itemRoutes).toHaveLength(2);
-});
 
 describe.each(itemRoutes)(
   "$name",
@@ -262,20 +248,18 @@ describe("/speaking/[slug]/opengraph-image with an event photo", () => {
   });
 });
 
-// What the site actually serves today, with the real collections.
-describe("with the real, empty collections", () => {
-  it("prerenders no per-item images at all", async () => {
+// What the site actually serves today, with the real collection.
+describe("with the real collection", () => {
+  it("prerenders no speaking images yet", async () => {
     const real = await vi.importActual<typeof import("@/content/track")>(
       "@/content/track",
     );
-
-    expect(real.tools).toHaveLength(0);
     expect(real.speaking).toHaveLength(0);
   });
 });
 
 // A type-level pin: an image route's params really is a Promise in Next 16.
-type ImageRouteProps = Parameters<typeof toolsRoute.default>[0];
+type ImageRouteProps = Parameters<typeof speakingRoute.default>[0];
 const _paramsIsAPromise: ImageRouteProps["params"] extends Promise<{ slug: string }>
   ? true
   : never = true;

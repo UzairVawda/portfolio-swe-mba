@@ -6,6 +6,8 @@
 
 import type { StaticImageData } from "next/image";
 
+import { classTools } from "./fall-2026";
+
 export type TrackItem = {
   /** The shareable URL segment. Lower-case, hyphenated, unique per collection. */
   slug: string;
@@ -25,22 +27,32 @@ export type TrackItem = {
 
 // Newest first, in both collections.
 //
-// Both start empty, and they start empty on purpose — an item goes up once it
-// exists and not before. The galleries ship with an honest empty state saying
-// exactly that, and neither route is linked from the nav until it has an item.
-
-export const tools: TrackItem[] = [];
+// An item goes up once it exists and not before. A gallery with nothing in it
+// shows an honest empty state, and its route stays out of the nav until it
+// has an item.
+//
+// The class tools are the tools collection. Their registry in fall-2026.ts
+// owns the title, date and description, so the /tools card, the nav, the
+// sitemap and the tool page itself all read the same entry. Newest first.
+export const tools: TrackItem[] = [...classTools]
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .map((tool) => ({
+    slug: tool.slug,
+    title: tool.title,
+    date: tool.date,
+    blurb: tool.description,
+  }));
 
 export const speaking: TrackItem[] = [];
 
 export const trackCopy = {
   section: {
-    heading: "The MBA track, in public.",
-    body: "Evenings are an MBA at Baruch's Zicklin School. Every class ends in a deliverable, so each one ends in something shippable instead — a small consulting tool — and the workshops, panels, and case competitions get written up after the fact. Both land here when they land.",
+    heading: "The MBA, built in public.",
+    body: "Evenings are a part-time MBA at Baruch's Zicklin School. Each class gets a case study of our team's work and a tool you can try on your own problem.",
   },
   tools: {
-    heading: "One shippable tool per class.",
-    body: "Small consulting tools built alongside the coursework — an IT maturity assessment, a market-sizing dashboard, whatever the class actually asks for.",
+    heading: "A case study and a tool from every class.",
+    body: "The case study walks through what our team built. The tool lets you run the same thinking on your own work. Nothing you type leaves your browser.",
     empty: {
       title: "No tools published yet.",
       body: "The first one goes up when the first one is finished. Nothing is listed here before it is built.",

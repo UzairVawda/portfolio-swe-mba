@@ -5,10 +5,6 @@ import { TrackDetail } from "@/components/track/track-detail";
 import { findItem, speaking, trackCopy } from "@/content/track";
 import { routes } from "@/lib/routes";
 
-// Deliberately a copy of src/app/tools/[slug]/page.tsx with a different
-// collection rather than a shared factory: two ten-line route files that
-// differ by one import are clearer than one indirection that has to be read
-// to be understood.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
