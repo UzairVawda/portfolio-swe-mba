@@ -24,7 +24,7 @@ export default function ThredupItStrategyPage() {
       <div className="flex flex-col gap-12">
         <div className="grid gap-x-10 gap-y-3 border-l-2 border-signal pl-6 lg:grid-cols-[3fr_2fr]" data-testid="thredup-intro">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground lg:col-span-2">
-            CIS 9000 team project · final recommendations
+            CIS 9000 team project · the short version
           </p>
           <p className="text-pretty text-lg leading-relaxed">{thredupIntro}</p>
           <p className="text-sm text-muted-foreground">
@@ -32,7 +32,7 @@ export default function ThredupItStrategyPage() {
             <Link href={toolItem("it-bet-evaluator")} className="text-signal underline-offset-4 hover:underline">
               IT Bet Evaluator
             </Link>
-            : the goals and bets come from our deck, and each card shows where we landed. Company facts:{" "}
+            : the goals and bets come from our deck. Company facts:{" "}
             {thredupSources.map((s, i) => (
               <span key={s.href}>
                 {i > 0 && " · "}

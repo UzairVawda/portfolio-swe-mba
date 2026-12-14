@@ -4,6 +4,8 @@ import { decodeState, encodeState } from "@/components/tools/share/url-state";
 
 import {
   DECISIONS,
+  MAX_QUESTIONS,
+  QUESTION_PRIORITY,
   RULES,
   RULES_CONFIG,
   addGoal,
@@ -22,6 +24,8 @@ import {
   thredupSources,
   thredupVerdicts,
   type Evaluation,
+  type Flag,
+  type RuleId,
 } from "./it-bet-evaluator";
 
 const rules = (e: Evaluation) => evaluate(e).map((f) => `${f.rule}: ${f.subject}`);
@@ -33,6 +37,13 @@ describe("ThredUp preset", () => {
     expect(thredup.costs).not.toBeNull();
     expect(thredup.ownership).toHaveLength(DECISIONS.length);
     expect(thredupVerdicts).toHaveLength(thredup.initiatives.length);
+  });
+
+  it("gives every initiative a call and the deck's note", () => {
+    for (const { call, note } of thredupVerdicts) {
+      expect(["Back", "Test", "Keep", "Cut"]).toContain(call);
+      expect(note.length).toBeGreaterThan(0);
+    }
   });
 
   it("raises exactly the flags our analysis expects", () => {
@@ -121,10 +132,37 @@ describe("rules", () => {
 });
 
 describe("questions", () => {
-  it("asks one question per flag, deterministically", () => {
-    const flags = evaluate(thredup);
-    expect(questions(flags)).toHaveLength(flags.length);
-    expect(questions(flags)).toEqual(questions(evaluate(thredup)));
+  const flag = (rule: RuleId, subject: string): Flag => ({ rule, takeaway: RULES[rule].takeaway, subject, message: "" });
+
+  it("is deterministic and capped at five", () => {
+    const asks = questions(evaluate(thredup));
+    expect(asks.length).toBeLessThanOrEqual(MAX_QUESTIONS);
+    expect(asks).toEqual(questions(evaluate(thredup)));
+  });
+
+  it("ranks the rules in priority order", () => {
+    const asks = questions([flag("easy-to-copy", "A"), flag("unsupported-goal", "B")]);
+    expect(asks[0]).toContain("“B”");
+    expect(asks[1]).toContain("“A”");
+  });
+
+  it("covers every kind of flag before repeating one", () => {
+    const flags = [
+      ...["D1", "D2", "D3", "D4", "D5", "D6"].map((d) => flag("decision-unclear", d)),
+      flag("easy-to-copy", "X"),
+    ];
+    const asks = questions(flags);
+    expect(asks).toHaveLength(MAX_QUESTIONS);
+    expect(asks.some((q) => q.includes("“X”"))).toBe(true);
+  });
+
+  it("never repeats a question", () => {
+    const asks = questions([flag("orphan-initiative", "A"), flag("orphan-initiative", "A")]);
+    expect(asks).toHaveLength(1);
+  });
+
+  it("ranks every rule", () => {
+    expect([...QUESTION_PRIORITY].sort()).toEqual(Object.keys(RULES).sort());
   });
 });
 

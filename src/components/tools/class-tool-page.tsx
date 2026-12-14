@@ -76,15 +76,18 @@ export function ClassToolPage({
         aria-labelledby="tool-applied-heading"
         data-testid="tool-applied"
       >
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           <h2 id="tool-applied-heading" className={heading}>
             Where the takeaways show up
           </h2>
-          <ol className="grid gap-4 md:grid-cols-3">
+          {/* Plain columns, not boxed cards: the headlines already sit in
+              "What I learned" above, so this only needs to point at the
+              feature. */}
+          <ol className="grid gap-x-10 gap-y-5 border-t border-rule pt-5 md:grid-cols-3">
             {course.takeaways.map((takeaway, index) => (
               <li
                 key={takeaway.headline}
-                className="flex flex-col gap-2 rounded-2xl border border-rule p-5"
+                className="flex flex-col gap-1.5"
               >
                 <span aria-hidden className="font-mono text-xs text-signal">
                   {String(index + 1).padStart(2, "0")}

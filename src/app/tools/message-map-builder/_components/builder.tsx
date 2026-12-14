@@ -183,23 +183,38 @@ export function Builder() {
             {passed} of {checks.length} passing
           </p>
         </div>
-        <ul className="grid gap-x-10 border-t border-rule md:grid-cols-2">
-          {checks.map((c) => (
-            <li key={c.id} className="flex flex-col gap-1 border-b border-rule py-3" data-testid={`mm-check-${c.id}`} data-passed={c.passed}>
-              <p className="flex flex-wrap items-baseline gap-x-3">
-                <span className={cn("font-mono text-xs uppercase tracking-[0.12em]", c.passed ? "text-signal" : "text-destructive")}>{c.passed ? "✓ Pass" : "⚑ Fix"}</span>
-                <span className="font-medium">{c.title}</span>
-                {c.crisisOnly && <span className="font-mono text-xs text-muted-foreground">Crisis</span>}
-              </p>
-              {!c.passed && (
-                <>
-                  {c.detail && <p className="text-sm">{c.detail}</p>}
-                  <p className="text-sm text-muted-foreground">Why: {c.why}</p>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+        {/* What needs fixing gets a full row with the reason; what passes
+            shrinks to a tag, so a clean map doesn't read as a wall of ticks. */}
+        {checks.some((c) => !c.passed) && (
+          <ul className="flex flex-col border-t border-rule">
+            {checks.filter((c) => !c.passed).map((c) => (
+              <li key={c.id} className="flex flex-col gap-1 border-b border-rule py-3" data-testid={`mm-check-${c.id}`} data-passed={c.passed}>
+                <p className="flex flex-wrap items-baseline gap-x-3">
+                  <span className="font-mono text-xs uppercase tracking-[0.12em] text-destructive">⚑ Fix</span>
+                  <span className="font-medium">{c.title}</span>
+                  {c.crisisOnly && <span className="font-mono text-xs text-muted-foreground">Crisis</span>}
+                </p>
+                {c.detail && <p className="text-sm">{c.detail}</p>}
+                <p className="text-sm text-muted-foreground">Why: {c.why}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {passed > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Passing checks">
+            {checks.filter((c) => c.passed).map((c) => (
+              <li
+                key={c.id}
+                className="rounded-full border border-rule px-3 py-1 text-sm"
+                data-testid={`mm-check-${c.id}`}
+                data-passed={c.passed}
+              >
+                <span className="text-signal">✓</span> {c.title}
+                {c.crisisOnly && <span className="ml-1.5 font-mono text-xs text-muted-foreground">Crisis</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <details className="group" open={editorOpen} onToggle={(e) => setEditorOpen(e.currentTarget.open)} data-testid="mm-edit">

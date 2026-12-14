@@ -303,9 +303,42 @@ const QUESTION_TEMPLATES: Record<RuleId, (subject: string) => string> = {
   "decision-unclear": (s) => `Who owns the answer to “${s}” today, and when was it last revisited?`,
 };
 
-/** Deterministic: one question per flag, in flag order, no duplicates. */
-export function questions(flags: Flag[]): string[] {
-  return [...new Set(flags.map((f) => QUESTION_TEMPLATES[f.rule](f.subject)))];
+/** How many questions the report shows. A CIO meeting has room for five. */
+export const MAX_QUESTIONS = 5;
+
+/**
+ * Which flags earn a question first, most serious first. A strategy goal with
+ * nothing behind it and IT that changes nothing are the biggest misses; who
+ * owns the call and the costs nobody priced come next; a weak moat or an
+ * unowned decision matters least.
+ */
+export const QUESTION_PRIORITY: readonly RuleId[] = [
+  "unsupported-goal",
+  "no-business-change",
+  "decision-it-alone",
+  "hidden-costs",
+  "orphan-initiative",
+  "decision-unclear",
+  "easy-to-copy",
+];
+
+/**
+ * The top questions, deterministic and without duplicates. Takes one question
+ * per rule in priority order, then a second per rule, and so on, so five
+ * flags of one kind can't crowd out every other question.
+ */
+export function questions(flags: Flag[], limit = MAX_QUESTIONS): string[] {
+  const byRule = QUESTION_PRIORITY.map((rule) => [
+    ...new Set(flags.filter((f) => f.rule === rule).map((f) => QUESTION_TEMPLATES[rule](f.subject))),
+  ]);
+  const picked: string[] = [];
+  for (let round = 0; picked.length < limit && byRule.some((list) => list.length > round); round++) {
+    for (const list of byRule) {
+      if (picked.length === limit) break;
+      if (list[round]) picked.push(list[round]);
+    }
+  }
+  return picked;
 }
 
 // ---------------------------------------------------------------- ThredUp preset
@@ -386,14 +419,20 @@ export const thredup: Evaluation = {
   ownership: ["business", "business", "unclear", "business", "unclear", "business"],
 };
 
-/** Where each ThredUp initiative sits in our recommendation, shown on its card. */
-export const thredupVerdicts: string[] = [
-  "Invest more. Our top pilot, elevated from the midterm.",
-  "Test, with human review of uncertain cases. Our second pilot.",
-  "Invest more, targeted at inspection speed.",
-  "Test in a limited way. Narrowed from the midterm until benefits are proven.",
-  "Maintain, while watching quality and profit per item.",
-  "Reduce or defer. Buy widely available AI instead.",
+export type Call = "Back" | "Test" | "Keep" | "Cut";
+
+/**
+ * Where each ThredUp initiative sits in our recommendation, in initiative
+ * order. `call` is the one-word tag for the case study's table; `note` is the
+ * call as our deck made it.
+ */
+export const thredupVerdicts: { call: Call; note: string }[] = [
+  { call: "Back", note: "Invest more. Our top pilot, elevated from the midterm." },
+  { call: "Test", note: "Test, with human review of uncertain cases. Our second pilot." },
+  { call: "Back", note: "Invest more, targeted at inspection speed." },
+  { call: "Test", note: "Test in a limited way. Narrowed from the midterm until benefits are proven." },
+  { call: "Keep", note: "Maintain, while watching quality and profit per item." },
+  { call: "Cut", note: "Reduce or defer. Buy widely available AI instead." },
 ];
 
 export const thredupIntro =

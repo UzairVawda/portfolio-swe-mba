@@ -10,6 +10,10 @@ Read `../CLAUDE.md` first for shared rules, the page template and the course tak
 
 The team's ThredUp analysis now lives on its own case-study page, `thredup-it-strategy`, with the "Our call" verdicts and the full intro. This page is the tool: inputs open on arrival, ThredUp loaded as an example (so it still shows a finished report before any typing), "Start blank", and `?preset=thredup|blank` for links from the case study. The entry flow below predates the split; step 1 now happens on the case-study page.
 
+## Layout (2026-12-14)
+
+To keep the page short: lenses that arrive answered start folded ("Show answers"), and starting a lens opens it. Red flags are grouped by rule, one row per rule listing every subject it fired on, with the rule's reason behind "Why this is a flag". Bet card details (fit, change, hidden costs) are collapsed.
+
 ## What it is
 
 A tool for pressure-testing a company's IT bets against its business strategy. It applies the three CIS 9000 takeaways: alignment, whether the technology actually changes how the business works, the hidden costs, and whether executives own the decisions they should. It ships with the team's ThredUp analysis as a worked example, and anyone can run it on their own company.

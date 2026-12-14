@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -266,21 +266,38 @@ function LabelledSelect(props: { label: string; value: string; testId: string; o
 
 function LensBox({ lens, title, value, onChange, children }: { lens: Lens; title: string; value: Evaluation; onChange: (e: Evaluation) => void; children: React.ReactNode }) {
   const on = value[lens] !== null;
+  // A lens that arrives answered (the ThredUp example, a share link) starts
+  // folded so the page isn't a wall of dropdowns; starting one opens it.
+  const [open, setOpen] = useState(false);
+  const panel = `ibe-lens-${lens}-panel`;
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-rule p-5" data-testid={`ibe-lens-${lens}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h4 className="font-medium">{title}</h4>
         {on ? (
-          <Button variant="ghost" size="sm" data-testid={`ibe-skip-${lens}`} onClick={() => onChange(skipLens(value, lens))}>
-            Skip this lens
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" data-testid={`ibe-toggle-${lens}`} aria-expanded={open} aria-controls={panel} onClick={() => setOpen((o) => !o)}>
+              {open ? "Hide answers" : "Show answers"}
+            </Button>
+            <Button variant="ghost" size="sm" data-testid={`ibe-skip-${lens}`} onClick={() => onChange(skipLens(value, lens))}>
+              Skip this lens
+            </Button>
+          </div>
         ) : (
-          <Button variant="outline" size="sm" data-testid={`ibe-start-${lens}`} onClick={() => onChange(startLens(value, lens))}>
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid={`ibe-start-${lens}`}
+            onClick={() => {
+              onChange(startLens(value, lens));
+              setOpen(true);
+            }}
+          >
             Start this lens
           </Button>
         )}
       </div>
-      {children}
+      {on && open && <div id={panel}>{children}</div>}
     </section>
   );
 }
