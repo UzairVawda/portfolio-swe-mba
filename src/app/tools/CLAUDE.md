@@ -15,6 +15,23 @@ Uzair is a software engineer pivoting into product, strategy and BizOps while do
 
 Each wave ships together and gets its own LinkedIn post. Wave 1 target: end of December 2026 / early January 2027. Build tools one at a time; ask Uzair for each tool's source material when starting it. Audience, in order: product hiring managers, strategy/BizOps and consulting people, Baruch and Drexel classmates and alumni. Most visitors arrive from LinkedIn and give a page about a minute, so every tool must show something useful before asking for input.
 
+## Status (updated 2026-12-13)
+
+Branch `wave-1-tools`. Not merged; nothing is live yet.
+
+**Done**
+- Shared groundwork: `src/content/fall-2026.ts` (takeaways, teams, tool registry), `ClassToolPage` frame, metadata and OG helpers in `src/components/tools/`, shared PNG/CSV export in `src/components/tools/export/` (no library). `/tools/[slug]` skips slugs that have their own folder.
+- `nvidia-earnings-narrative` (wave 1): built, tested, reviewed by Uzair. See its CLAUDE.md for what was dropped from the deck and why.
+- `affordable-housing-db` (wave 1): built and tested (ERD, normalization stepper, sql.js Ask tab with 7 presets). Uzair has viewed it running; copy review still pending.
+
+**Next**
+1. Uzair reviews the housing DB copy ("Where the takeaways show up", design-decision panel, normalization notes).
+2. Publish wave 1: add both tools to `tools` in `src/content/track.ts` (newest first), rewrite `trackCopy.tools.body`, then update the tests that assert the collections are empty (`track.test.ts`, `og-images.test.tsx`, `track-item-pages.test.tsx`, `e2e/track.spec.ts`, `e2e/routes.spec.ts` nav check).
+3. Open a PR from `wave-1-tools` to `main`; merging deploys to production.
+4. Wave 2: `it-bet-evaluator` (needs ThredUp decks) and `message-map-builder` (needs Sunnylake talking points and memo; add the NVIDIA preset and link it from the NVIDIA page).
+
+**Untracked on purpose:** `.serena/`, `CONTACT-FORM-FIX.md`.
+
 ## Before writing code
 
 - Read the repo's `AGENTS.md`. This is Next.js 16; check `node_modules/next/dist/docs/` before using any routing or metadata API.

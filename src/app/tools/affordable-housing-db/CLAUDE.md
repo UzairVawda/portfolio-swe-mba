@@ -54,5 +54,7 @@ Editing the schema, saving queries, a query builder UI, MySQL-specific features.
 
 ## Open questions
 
-- Final DDL and ERD (Lucidchart export) from the team.
-- Which 6–8 questions best show the takeaways.
+- ~~Final DDL and ERD~~ Done: translated to SQLite in `src/content/tools/affordable-housing-db.sql`. Real NYC street addresses, building names and email domains in the class's Mockaroo data were replaced with fictional streets and `example.com` / `example.org`; a test keeps them out.
+- ~~Which questions~~ Decided: seven presets (vacant units, unpaid December rent, recerts due in 60 days, rent by borough, programs with 2+ vacancies, do pending applicants qualify, staff workload). "Today" is fixed at 2026-12-01.
+- The final schema has no many-to-many relationships, so no dashed association classes are drawn. The M:N that existed (Recertification–IncomeRecord) is shown in the design-decision callout instead.
+- PNG and CSV export use no library: the shared helper in `src/components/tools/export/` renders the SVG through a canvas.
