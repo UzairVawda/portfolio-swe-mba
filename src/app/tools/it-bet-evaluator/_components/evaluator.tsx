@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { downloadSvgAsPng } from "@/components/tools/export/export";
@@ -10,16 +11,12 @@ import {
   blankEvaluation,
   evaluationSchema,
   thredup,
-  thredupIntro,
-  thredupSources,
-  thredupVerdicts,
   type Evaluation,
 } from "@/content/tools/it-bet-evaluator";
+import { toolItem } from "@/lib/routes";
 
 import { Editor } from "./editor";
-import { Report } from "./report";
-
-const label = "font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground";
+import { Report } from "@/components/tools/it-bet/report";
 
 const same = (a: Evaluation, b: Evaluation) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -29,17 +26,25 @@ function slugify(name: string) {
 
 export function Evaluator() {
   const [evaluation, setEvaluation] = useState<Evaluation>(thredup);
-  const [editing, setEditing] = useState(false);
+  // This page is the tool, so the inputs are open from the start. The ThredUp
+  // answers fill them so a first visit shows a finished report, not a form.
+  const [editing, setEditing] = useState(true);
   const [notice, setNotice] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const heatmap = useRef<SVGSVGElement>(null);
   const report = useRef<HTMLDivElement>(null);
   const isPreset = same(evaluation, thredup);
+  const isBlank = same(evaluation, blankEvaluation());
 
   // A share link carries the whole evaluation in the URL fragment. It can only
   // be read after hydration, because the page itself is static.
   useEffect(() => {
     const encoded = stateFromHash(window.location.hash);
-    if (!encoded) return;
+    if (!encoded) {
+      // The ThredUp case study links here with ?preset=thredup or ?preset=blank.
+      const wanted = new URLSearchParams(window.location.search).get("preset");
+      if (wanted === "blank") queueMicrotask(() => setEvaluation(blankEvaluation()));
+      return;
+    }
     const decoded = decodeState(encoded, evaluationSchema);
     queueMicrotask(() => {
       if (decoded.ok) setEvaluation(decoded.value);
@@ -63,17 +68,15 @@ export function Evaluator() {
     <div className="flex flex-col gap-10" data-testid="it-bet-evaluator">
       <div className="flex flex-col gap-4" data-print-hide>
         <div className="flex flex-wrap gap-2">
-          <Button variant={isPreset && !editing ? "default" : "outline"} data-testid="ibe-preset" onClick={() => load(thredup, false)}>
-            ThredUp: our team&apos;s analysis
+          <Button variant={isPreset ? "default" : "outline"} aria-pressed={isPreset} data-testid="ibe-preset" onClick={() => load(thredup, true)}>
+            ThredUp example
           </Button>
-          <Button variant={editing && !isPreset ? "default" : "outline"} data-testid="ibe-try" onClick={() => load(blankEvaluation(), true)}>
-            Try your own company
+          <Button variant={isBlank ? "default" : "outline"} aria-pressed={isBlank} data-testid="ibe-try" onClick={() => load(blankEvaluation(), true)}>
+            Start blank
           </Button>
-          {!editing && (
-            <Button variant="ghost" data-testid="ibe-edit" onClick={() => setEditing(true)}>
-              Edit these answers
-            </Button>
-          )}
+          <Button variant="ghost" data-testid="ibe-edit" aria-expanded={editing} onClick={() => setEditing((open) => !open)}>
+            {editing ? "Hide the inputs" : "Show the inputs"}
+          </Button>
         </div>
         <p className="text-sm text-muted-foreground">Everything runs in your browser. Nothing you type is sent anywhere; a share link carries your answers inside the link itself.</p>
         {notice && (
@@ -84,27 +87,20 @@ export function Evaluator() {
       </div>
 
       {isPreset && (
-        <div className="flex max-w-3xl flex-col gap-3 border-l-2 border-signal pl-6" data-testid="ibe-preset-note">
-          <p className={label}>Worked example · CIS 9000 team project</p>
-          <p className="text-pretty leading-relaxed">{thredupIntro}</p>
-          <p className="text-sm text-muted-foreground">
-            I scored our final recommendations with this tool: the goals and bets come from our deck, and each card shows where we landed. Company facts:{" "}
-            {thredupSources.map((s, i) => (
-              <span key={s.href}>
-                {i > 0 && " · "}
-                <a href={s.href} target="_blank" rel="noreferrer" className="text-signal underline-offset-4 hover:underline">
-                  {s.label}
-                </a>
-              </span>
-            ))}
-            .
-          </p>
-        </div>
+        <p className="text-sm text-muted-foreground" data-testid="ibe-preset-note">
+          Loaded with our team&apos;s ThredUp scores as an example. Change anything, or{" "}
+          <Link href={toolItem("thredup-it-strategy")} className="text-signal underline-offset-4 hover:underline">
+            read the ThredUp case study
+          </Link>{" "}
+          for the calls we made and why.
+        </p>
       )}
 
       {editing && <Editor value={evaluation} onChange={setEvaluation} />}
 
       <div className="flex flex-col gap-4">
+        <div ref={report}>
+          <Report evaluation={evaluation} heatmapRef={heatmap} actions={
         <div className="flex flex-wrap gap-2" data-print-hide>
           <Button variant="outline" size="sm" data-testid="ibe-share" onClick={share}>
             Copy share link
@@ -116,8 +112,7 @@ export function Evaluator() {
             Report as PDF
           </Button>
         </div>
-        <div ref={report}>
-          <Report evaluation={evaluation} verdicts={isPreset ? thredupVerdicts : undefined} heatmapRef={heatmap} />
+          } />
         </div>
       </div>
     </div>

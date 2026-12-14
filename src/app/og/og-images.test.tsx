@@ -263,13 +263,17 @@ describe("/speaking/[slug]/opengraph-image with an event photo", () => {
 });
 
 // What the site actually serves today, with the real collections.
-describe("with the real, empty collections", () => {
+describe("with the real collections", () => {
   it("prerenders no per-item images at all", async () => {
     const real = await vi.importActual<typeof import("@/content/track")>(
       "@/content/track",
     );
 
-    expect(real.tools).toHaveLength(0);
+    // Every published tool has its own folder and its own opengraph image,
+    // so the generic route prerenders none of them.
+    const { dedicatedToolSlugs } = await import("@/content/fall-2026");
+    expect(real.tools.filter((item) => !dedicatedToolSlugs.has(item.slug))).toEqual([]);
+    expect(real.tools.length).toBeGreaterThan(0);
     expect(real.speaking).toHaveLength(0);
   });
 });

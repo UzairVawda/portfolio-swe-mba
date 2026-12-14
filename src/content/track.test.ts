@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { dedicatedToolSlugs } from "./fall-2026";
 import { findItem, speaking, tools, trackCopy, type TrackItem } from "./track";
 
 // Both collections ship empty, so a per-item loop over the real content
@@ -73,10 +74,13 @@ describe("track collections", () => {
   }
 
   // Guards the collections against aspirational placeholder content: an item
-  // may only appear here once it actually exists, which is the same promise
-  // the empty-state copy makes to the reader.
-  it("ships both collections genuinely empty", () => {
-    expect(tools).toEqual([]);
+  // may only appear here once it actually exists. Every tool is a class tool
+  // with its own built page; speaking has nothing written up yet.
+  it("lists only class tools that have their own page, and no speaking", () => {
+    expect(tools.length).toBeGreaterThan(0);
+    for (const item of tools) {
+      expect(dedicatedToolSlugs.has(item.slug), item.slug).toBe(true);
+    }
     expect(speaking).toEqual([]);
   });
 

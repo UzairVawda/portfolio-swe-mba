@@ -6,6 +6,8 @@
 
 import type { StaticImageData } from "next/image";
 
+import { classTools } from "./fall-2026";
+
 export type TrackItem = {
   /** The shareable URL segment. Lower-case, hyphenated, unique per collection. */
   slug: string;
@@ -25,11 +27,22 @@ export type TrackItem = {
 
 // Newest first, in both collections.
 //
-// Both start empty, and they start empty on purpose — an item goes up once it
-// exists and not before. The galleries ship with an honest empty state saying
-// exactly that, and neither route is linked from the nav until it has an item.
-
-export const tools: TrackItem[] = [];
+// An item goes up once it exists and not before. A gallery with nothing in it
+// shows an honest empty state, and its route stays out of the nav until it
+// has an item.
+//
+// The class tools are the tools collection. Their registry in fall-2026.ts
+// owns the title, date and description, so the /tools card, the nav, the
+// sitemap and the tool page itself all read the same entry. Newest first;
+// on a tie, the later wave leads.
+export const tools: TrackItem[] = [...classTools]
+  .sort((a, b) => b.date.localeCompare(a.date) || b.wave - a.wave)
+  .map((tool) => ({
+    slug: tool.slug,
+    title: tool.title,
+    date: tool.date,
+    blurb: tool.description,
+  }));
 
 export const speaking: TrackItem[] = [];
 
@@ -40,7 +53,7 @@ export const trackCopy = {
   },
   tools: {
     heading: "One shippable tool per class.",
-    body: "Small consulting tools built alongside the coursework — an IT maturity assessment, a market-sizing dashboard, whatever the class actually asks for.",
+    body: "Each class ends in something you can open and use, built from the team project with what the class taught me alongside it. Nothing you type leaves your browser.",
     empty: {
       title: "No tools published yet.",
       body: "The first one goes up when the first one is finished. Nothing is listed here before it is built.",

@@ -163,15 +163,17 @@ describe.each(routes)(
 );
 
 // What a visitor actually gets today, with the real collections.
-describe("with the real, empty collections", () => {
+describe("with the real collections", () => {
   it("prerenders no item pages at all", async () => {
     const real = await vi.importActual<typeof import("@/content/track")>(
       "@/content/track",
     );
 
-    expect(real.tools).toHaveLength(0);
+    // The published tools all have dedicated folders, which the generic
+    // route leaves alone.
+    const { dedicatedToolSlugs } = await import("@/content/fall-2026");
+    expect(real.tools.length).toBeGreaterThan(0);
+    expect(real.tools.filter((item) => !dedicatedToolSlugs.has(item.slug))).toEqual([]);
     expect(real.speaking).toHaveLength(0);
-    expect(real.tools.map((item) => ({ slug: item.slug }))).toEqual([]);
-    expect(real.speaking.map((item) => ({ slug: item.slug }))).toEqual([]);
   });
 });

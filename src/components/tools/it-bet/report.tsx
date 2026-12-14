@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 
 import {
   CHANGE_TYPES,
@@ -19,7 +19,7 @@ import { Heatmap } from "./heatmap";
 const label = "font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground";
 const heading = "text-xl font-medium tracking-tight";
 
-export function Report({ evaluation, verdicts, heatmapRef }: { evaluation: Evaluation; verdicts?: string[]; heatmapRef: Ref<SVGSVGElement> }) {
+export function Report({ evaluation, verdicts, heatmapRef, actions }: { evaluation: Evaluation; verdicts?: string[]; heatmapRef: Ref<SVGSVGElement>; actions?: ReactNode }) {
   const flags = evaluate(evaluation);
   const { unsupportedGoals, orphanInitiatives } = gaps(evaluation);
   const asks = questions(flags);
@@ -28,7 +28,8 @@ export function Report({ evaluation, verdicts, heatmapRef }: { evaluation: Evalu
 
   return (
     <article className="flex flex-col gap-10" data-testid="ibe-report">
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
         <p className={label}>IT bet report · {lensesDone} of 3 deeper lenses</p>
         <h3 className="text-3xl font-medium tracking-tight" data-testid="ibe-report-company">
           {company}
@@ -36,10 +37,13 @@ export function Report({ evaluation, verdicts, heatmapRef }: { evaluation: Evalu
         <p className="text-muted-foreground" data-testid="ibe-flag-count">
           {flags.length === 0 ? "No red flags." : `${flags.length} red flag${flags.length === 1 ? "" : "s"}, and ${asks.length} question${asks.length === 1 ? "" : "s"} to ask.`}
         </p>
+        </div>
+        {actions}
       </header>
 
       <section className="flex flex-col gap-4">
         <h4 className={heading}>Alignment</h4>
+        <p className="text-xs text-muted-foreground md:hidden">Scroll sideways to see all of it →</p>
         <div className="overflow-x-auto rounded-2xl border border-rule bg-card p-3">
           <Heatmap ref={heatmapRef} evaluation={evaluation} />
         </div>
@@ -60,9 +64,9 @@ export function Report({ evaluation, verdicts, heatmapRef }: { evaluation: Evalu
         {flags.length === 0 ? (
           <p className="text-muted-foreground">Nothing fired. Try the deeper lenses below; most risks hide there.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-rule border-y border-rule">
+          <ul className="grid gap-x-10 border-t border-rule lg:grid-cols-2">
             {flags.map((flag, i) => (
-              <li key={i} className="flex flex-col gap-1 py-4" data-testid="ibe-flag" data-rule={flag.rule}>
+              <li key={i} className="flex flex-col gap-1 border-b border-rule py-4" data-testid="ibe-flag" data-rule={flag.rule}>
                 <p className="flex flex-wrap items-baseline gap-x-3">
                   <span className="font-mono text-xs uppercase tracking-[0.12em] text-destructive">⚑ {RULES[flag.rule].title}</span>
                   <span className="font-mono text-xs text-muted-foreground">Takeaway {flag.takeaway}</span>
@@ -114,6 +118,7 @@ export function Report({ evaluation, verdicts, heatmapRef }: { evaluation: Evalu
         </div>
       </section>
 
+      <div className="grid gap-10 lg:grid-cols-2">
       {evaluation.ownership && (
         <section className="flex flex-col gap-4">
           <h4 className={heading}>Who owns the decisions</h4>
@@ -146,6 +151,7 @@ export function Report({ evaluation, verdicts, heatmapRef }: { evaluation: Evalu
           </ol>
         )}
       </section>
+      </div>
     </article>
   );
 }

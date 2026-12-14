@@ -5,15 +5,27 @@ import { evaluate, thredup } from "../src/content/tools/it-bet-evaluator";
 const PATH = "/tools/it-bet-evaluator";
 
 test.describe("IT bet evaluator", () => {
-  test("opens on the full ThredUp report with no input", async ({ page }) => {
+  test("opens as a tool: inputs showing, ThredUp loaded as the example", async ({ page }) => {
     const response = await page.goto(PATH);
     expect(response?.ok()).toBe(true);
     await expect(page.getByTestId("page-class-tool")).toBeVisible();
+    await expect(page.getByTestId("ibe-company")).toHaveValue("ThredUp");
     await expect(page.getByTestId("ibe-preset-note")).toBeVisible();
     await expect(page.getByTestId("heatmap")).toBeVisible();
     await expect(page.getByTestId("ibe-flag")).toHaveCount(evaluate(thredup).length);
     await expect(page.getByTestId("ibe-card")).toHaveCount(thredup.initiatives.length);
-    await expect(page.getByTestId("ibe-questions").locator("li")).toHaveCount(evaluate(thredup).length);
+    // The team's verdicts belong to the case study, not the tool.
+    await expect(page.getByTestId("ibe-card").first()).not.toContainText("Our call");
+  });
+
+  test("links to the case study, and the case study's links preload a preset", async ({ page }) => {
+    await page.goto(PATH);
+    await page.getByTestId("ibe-preset-note").getByRole("link").click();
+    await expect(page).toHaveURL(/\/tools\/thredup-it-strategy$/);
+
+    await page.goto(`${PATH}?preset=blank`);
+    await expect(page.getByTestId("ibe-company")).toHaveValue("");
+    await expect(page.getByTestId("ibe-try")).toHaveAttribute("aria-pressed", "true");
   });
 
   test("quick mode: name a company, rate the grid, see the gaps", async ({ page }) => {

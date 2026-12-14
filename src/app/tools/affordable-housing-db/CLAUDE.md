@@ -1,9 +1,10 @@
-# Affordable Housing DB Explorer — CIS 9340 Database Management Systems
+# Affordable Housing Database — CIS 9340 Database Management Systems (case study)
 
 Read `../CLAUDE.md` first for shared rules, the page template and the course takeaways.
 
 - **Route:** `/tools/affordable-housing-db`
 - **Wave:** 1
+- **Kind:** case study since 2026-12-13 (was "Affordable Housing DB Explorer"). The CIS 9340 tool is `normalization-checker`; this page ends with a "Run it yourself" block linking to it with `?preset=property|blank`.
 - **Team credit:** Samba Ba, Matthew Dikman, Terrell Murphy, Michael Reyes, Uzair Vawda
 
 ## What it is

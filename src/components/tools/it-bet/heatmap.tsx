@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 const LABEL_W = 230;
 const CELL_W = 118;
 const CELL_H = 46;
-const HEAD_H = 70;
 const PAD = 12;
 
 /**
@@ -16,6 +15,8 @@ const PAD = 12;
  */
 export const Heatmap = forwardRef<SVGSVGElement, { evaluation: Evaluation }>(function Heatmap({ evaluation }, ref) {
   const { goals, initiatives, ratings, company } = evaluation;
+  const headLines = Math.max(1, ...goals.map((g, i) => wrapText(g || `Goal ${i + 1}`, 17, 3).length));
+  const HEAD_H = 22 + headLines * 13;
   const width = PAD * 2 + LABEL_W + goals.length * CELL_W;
   const height = PAD * 2 + HEAD_H + initiatives.length * CELL_H + 22;
   const supported = goals.map((_, g) => ratings.some((row) => row[g] >= RULES_CONFIG.supportThreshold));
@@ -26,7 +27,7 @@ export const Heatmap = forwardRef<SVGSVGElement, { evaluation: Evaluation }>(fun
       ref={ref}
       viewBox={`0 0 ${width} ${height}`}
       className="h-auto w-full"
-      style={{ minWidth: `${Math.min(width, 640)}px` }}
+      style={{ minWidth: `${Math.min(width, 600)}px` }}
       role="img"
       aria-label={`Alignment heatmap for ${company || "your company"}: ${initiatives.length} initiatives against ${goals.length} goals`}
       data-testid="heatmap"

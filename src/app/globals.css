@@ -4,6 +4,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Every weight sits 20% above Tailwind's default (normal 400 → 480, medium
+   500 → 600, and so on). Satoshi and JetBrains Mono are both variable fonts,
+   so the in-between values render as real weights, not snapped to the
+   nearest static cut. The body weight below matches --font-weight-normal. */
+@theme {
+  --font-weight-light: 360;
+  --font-weight-normal: 480;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 720;
+  --font-weight-bold: 840;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -128,7 +140,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-normal;
   }
   html {
     @apply font-sans;

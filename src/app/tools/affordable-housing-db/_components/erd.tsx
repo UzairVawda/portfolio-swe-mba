@@ -60,7 +60,8 @@ export function Erd() {
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="flex flex-col gap-6">
+        <p className="text-xs text-muted-foreground md:hidden">Scroll sideways to see all of it →</p>
         <div className="overflow-x-auto rounded-2xl border border-rule bg-card p-2">
           <svg
             ref={svgRef}
@@ -137,8 +138,8 @@ export function Erd() {
 function TableDetail({ name }: { name: TableName }) {
   const rels = relationships.filter((r) => r.parent === name || r.child === name);
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-signal/40 p-5">
-      <div>
+    <div className="grid gap-x-10 gap-y-4 rounded-2xl border border-signal/40 p-5 md:grid-cols-2">
+      <div className="md:col-span-2">
         <h3 className="text-lg font-medium">{name}</h3>
         <p className="text-sm text-muted-foreground">{tables[name].about}</p>
       </div>
@@ -168,8 +169,8 @@ function TableDetail({ name }: { name: TableName }) {
 
 function Decision() {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-rule bg-muted/40 p-5 text-sm leading-relaxed" data-testid="erd-decision">
-      <p className={cn(label, "text-signal")}>{designDecision.title}</p>
+    <div className="grid gap-x-8 gap-y-3 rounded-2xl border border-rule bg-muted/40 p-5 text-sm leading-relaxed md:grid-cols-3" data-testid="erd-decision">
+      <p className={cn(label, "text-signal md:col-span-3")}>{designDecision.title}</p>
       <p><span className="font-medium">Before:</span> {designDecision.before}</p>
       <p><span className="font-medium">After:</span> {designDecision.after}</p>
       <p className="text-muted-foreground">{designDecision.why}</p>

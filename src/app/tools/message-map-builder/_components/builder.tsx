@@ -109,8 +109,8 @@ export function Builder() {
       </div>
 
       {loaded?.about && (
-        <div className="flex max-w-3xl flex-col gap-3 border-l-2 border-signal pl-6" data-testid="mm-preset-note">
-          <p className={label}>Worked example · BUS 9558 team project</p>
+        <div className="grid gap-x-10 gap-y-3 border-l-2 border-signal pl-6 lg:grid-cols-[3fr_2fr]" data-testid="mm-preset-note">
+          <p className={`${label} lg:col-span-2`}>Worked example · BUS 9558 team project</p>
           <p className="text-pretty leading-relaxed">{loaded.about}</p>
           <p className="text-sm text-muted-foreground">
             Sources:{" "}
@@ -165,6 +165,7 @@ export function Builder() {
             </Button>
           </div>
         </div>
+        {view === "map" && <p className="text-xs text-muted-foreground md:hidden">Scroll sideways to see all of it →</p>}
         <div className={cn(view === "map" ? "overflow-x-auto rounded-2xl border border-rule bg-card p-3" : "hidden")}>
           <MapDiagram ref={diagram} map={map} />
         </div>
@@ -182,9 +183,9 @@ export function Builder() {
             {passed} of {checks.length} passing
           </p>
         </div>
-        <ul className="flex flex-col divide-y divide-rule border-y border-rule">
+        <ul className="grid gap-x-10 border-t border-rule md:grid-cols-2">
           {checks.map((c) => (
-            <li key={c.id} className="flex flex-col gap-1 py-3" data-testid={`mm-check-${c.id}`} data-passed={c.passed}>
+            <li key={c.id} className="flex flex-col gap-1 border-b border-rule py-3" data-testid={`mm-check-${c.id}`} data-passed={c.passed}>
               <p className="flex flex-wrap items-baseline gap-x-3">
                 <span className={cn("font-mono text-xs uppercase tracking-[0.12em]", c.passed ? "text-signal" : "text-destructive")}>{c.passed ? "✓ Pass" : "⚑ Fix"}</span>
                 <span className="font-medium">{c.title}</span>

@@ -132,8 +132,12 @@ export function NarrativeTimeline({ steps }: { steps: Step[] }) {
                 <tr key={s.id} className="border-b border-rule align-top" data-testid="nvda-compare-row">
                   <th scope="row" className="py-4 pr-4 text-left font-medium">
                     <span className={cn(label, "block")}>{s.when}</span>
-                    {s.title}
-                    {s.mine ? <MineBadge /> : null}
+                    <span className="block">{s.title}</span>
+                    {s.mine ? (
+                      <span className="mt-1.5 block">
+                        <MineBadge />
+                      </span>
+                    ) : null}
                   </th>
                   <td className="py-4 pr-4 leading-relaxed">{s.said}</td>
                   <td className="py-4 leading-relaxed text-muted-foreground">{s.reported}</td>
@@ -149,7 +153,7 @@ export function NarrativeTimeline({ steps }: { steps: Step[] }) {
 
 function MineBadge() {
   return (
-    <span data-testid="nvda-mine" className="mt-1 w-fit rounded-full border border-signal px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-signal">
+    <span data-testid="nvda-mine" className="mt-1 inline-block w-fit whitespace-nowrap rounded-full border border-signal px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-signal">
       The part I presented
     </span>
   );

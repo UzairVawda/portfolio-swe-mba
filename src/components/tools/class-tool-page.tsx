@@ -30,42 +30,44 @@ export function ClassToolPage({
 
   return (
     <main data-testid="page-class-tool" data-tool={slug}>
-      <Section className="pb-10 pt-24">
-        <header className="flex max-w-3xl flex-col gap-6">
-          <Link
-            href={routes.tools}
-            data-testid="tool-back"
-            className="w-fit font-mono text-xs uppercase tracking-[0.16em] text-signal underline-offset-4 hover:underline"
-          >
-            <span aria-hidden>← </span>
-            All tools
-          </Link>
-          <p className={label} data-testid="tool-course">
-            {course.code} · {course.name} · {TERM}
-          </p>
-          <h1 className="text-balance text-4xl font-medium tracking-tight sm:text-5xl">
-            {tool.title}
-          </h1>
-          <p className="text-pretty text-lg leading-relaxed text-muted-foreground">
-            {tool.description}
-          </p>
-        </header>
-      </Section>
+      {/* Header and "What I learned" share a row on wide screens, so the
+          tool starts within the first screen instead of below a tall stack. */}
+      <Section className="pb-8 pt-20 sm:pt-24">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+          <header className="flex flex-col gap-5">
+            <Link
+              href={routes.tools}
+              data-testid="tool-back"
+              className="w-fit font-mono text-xs uppercase tracking-[0.16em] text-signal underline-offset-4 hover:underline"
+            >
+              <span aria-hidden>← </span>
+              All tools
+            </Link>
+            <p className={label} data-testid="tool-course">
+              {course.code} · {course.name} · {TERM}
+            </p>
+            <h1 className="text-balance text-4xl font-medium tracking-tight sm:text-5xl">
+              {tool.title}
+            </h1>
+            <p className="text-pretty text-lg leading-relaxed text-muted-foreground">
+              {tool.description}
+            </p>
+          </header>
 
-      <Section
-        className="py-10"
-        aria-labelledby="tool-learned-heading"
-        data-testid="tool-learned"
-      >
-        <div className="flex max-w-3xl flex-col gap-6">
-          <h2 id="tool-learned-heading" className={heading}>
-            What I learned
-          </h2>
-          <TakeawaysAccordion takeaways={course.takeaways} />
+          <section
+            aria-labelledby="tool-learned-heading"
+            data-testid="tool-learned"
+            className="flex flex-col gap-4 lg:pt-9"
+          >
+            <h2 id="tool-learned-heading" className={label}>
+              What I learned
+            </h2>
+            <TakeawaysAccordion takeaways={course.takeaways} />
+          </section>
         </div>
       </Section>
 
-      <Section className="py-10" data-testid="tool-body">
+      <Section className="py-8" data-testid="tool-body">
         {children}
       </Section>
 
@@ -74,24 +76,22 @@ export function ClassToolPage({
         aria-labelledby="tool-applied-heading"
         data-testid="tool-applied"
       >
-        <div className="flex max-w-3xl flex-col gap-6">
+        <div className="flex flex-col gap-6">
           <h2 id="tool-applied-heading" className={heading}>
             Where the takeaways show up
           </h2>
-          <ol className="flex flex-col divide-y divide-rule border-y border-rule">
+          <ol className="grid gap-4 md:grid-cols-3">
             {course.takeaways.map((takeaway, index) => (
-              <li key={takeaway.headline} className="flex gap-4 py-4">
-                <span
-                  aria-hidden
-                  className="font-mono text-xs leading-7 text-signal"
-                >
+              <li
+                key={takeaway.headline}
+                className="flex flex-col gap-2 rounded-2xl border border-rule p-5"
+              >
+                <span aria-hidden className="font-mono text-xs text-signal">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <p className="leading-relaxed">
-                  <span className="font-medium">{takeaway.headline}</span>{" "}
-                  <span className="text-muted-foreground">
-                    {takeawaysInUse[index]}
-                  </span>
+                <p className="font-medium leading-snug">{takeaway.headline}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {takeawaysInUse[index]}
                 </p>
               </li>
             ))}
@@ -99,27 +99,25 @@ export function ClassToolPage({
         </div>
       </Section>
 
-      <Section className="py-10 pb-24" data-testid="tool-team">
-        <div className="flex max-w-3xl flex-col gap-10">
-          <div className="flex flex-col gap-3">
+      <Section className="pb-20 pt-6" data-testid="tool-team">
+        <div className="grid items-center gap-6 rounded-3xl border border-border bg-card p-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+          <div className="flex flex-col gap-2">
             <p className={label}>Team</p>
             <p className="text-pretty text-lg leading-relaxed">
               Built from a team project with{" "}
               {listNames(course.team.filter((name) => name !== "Uzair Vawda"))}.
             </p>
-          </div>
-          <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-8">
-            <p className="text-pretty text-lg leading-relaxed">
+            <p className="text-muted-foreground">
               Want to talk through how I&apos;d use this on your team?
             </p>
-            <Link
-              href={routes.contact}
-              data-testid="tool-contact"
-              className="w-fit rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-px motion-reduce:transition-none"
-            >
-              Get in touch
-            </Link>
           </div>
+          <Link
+            href={routes.contact}
+            data-testid="tool-contact"
+            className="w-fit rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-px motion-reduce:transition-none"
+          >
+            Get in touch
+          </Link>
         </div>
       </Section>
     </main>

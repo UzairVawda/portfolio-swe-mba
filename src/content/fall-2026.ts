@@ -24,6 +24,8 @@ export type Takeaway = {
 
 export type Course = {
   code: CourseCode;
+  /** The semester I took it, e.g. "Fall 2026". The /tools index groups by it. */
+  term: string;
   name: string;
   /** Everyone on the team project, in alphabetical order by last name. */
   team: string[];
@@ -34,6 +36,7 @@ export type Course = {
 export const courses: Record<CourseCode, Course> = {
   "CIS 9000": {
     code: "CIS 9000",
+    term: TERM,
     name: "IT Strategy",
     team: ["Baxter Norman", "Guadalupe Torres", "Uzair Vawda"],
     takeaways: [
@@ -85,6 +88,7 @@ export const courses: Record<CourseCode, Course> = {
   },
   "CIS 9340": {
     code: "CIS 9340",
+    term: TERM,
     name: "Database Management Systems",
     team: [
       "Samba Ba",
@@ -129,6 +133,7 @@ export const courses: Record<CourseCode, Course> = {
   },
   "BUS 9558": {
     code: "BUS 9558",
+    term: TERM,
     name: "Strategic Business Communication",
     team: [
       "Zainab Barko",
@@ -185,6 +190,10 @@ export type ClassTool = {
   title: string;
   /** One line under the title, and the link-preview subtitle. */
   description: string;
+  /** What a visitor gets: something to use, or a story to read. */
+  kind: "interactive" | "case-study";
+  /** ISO date the tool was published. Orders the /tools index, newest first. */
+  date: string;
 };
 
 // Every class tool that has, or will have, its own folder under
@@ -195,9 +204,21 @@ export const classTools: ClassTool[] = [
     slug: "affordable-housing-db",
     course: "CIS 9340",
     wave: 1,
-    title: "Affordable Housing DB Explorer",
+    title: "Affordable Housing Database",
     description:
-      "How our team designed, normalized and queried a database for affordable housing, and the business questions it answers.",
+      "How our team designed, normalized and queried a housing database.",
+    kind: "case-study",
+    date: "2026-12-13",
+  },
+  {
+    slug: "normalization-checker",
+    course: "CIS 9340",
+    wave: 2,
+    title: "Normalization Checker",
+    description:
+      "Find any table's keys, normal form and BCNF split.",
+    kind: "interactive",
+    date: "2026-12-13",
   },
   {
     slug: "nvidia-earnings-narrative",
@@ -205,7 +226,9 @@ export const classTools: ClassTool[] = [
     wave: 1,
     title: "NVIDIA Earnings Narrative",
     description:
-      "One NVIDIA earnings report, step by step: the same numbers, a stock that slipped then jumped, and the story in between.",
+      "One NVIDIA earnings report, and the story that moved the stock.",
+    kind: "case-study",
+    date: "2026-12-13",
   },
   {
     slug: "it-bet-evaluator",
@@ -213,7 +236,19 @@ export const classTools: ClassTool[] = [
     wave: 2,
     title: "IT Bet Evaluator",
     description:
-      "Pressure-test a company's IT bets against its strategy. Opens on our ThredUp analysis; try it on any company.",
+      "Check whether a company's IT bets fit its strategy.",
+    kind: "interactive",
+    date: "2026-12-13",
+  },
+  {
+    slug: "thredup-it-strategy",
+    course: "CIS 9000",
+    wave: 2,
+    title: "ThredUp IT Strategy",
+    description:
+      "Our review of ThredUp's IT bets: what to back, test and cut.",
+    kind: "case-study",
+    date: "2026-12-13",
   },
   {
     slug: "message-map-builder",
@@ -221,7 +256,9 @@ export const classTools: ClassTool[] = [
     wave: 2,
     title: "Message Map Builder",
     description:
-      "Plan an important message: audience, one core message, three points, the evidence, and the hard questions.",
+      "Plan a message: one core idea, three points, the evidence.",
+    kind: "interactive",
+    date: "2026-12-13",
   },
 ];
 

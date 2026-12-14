@@ -8,29 +8,53 @@ Uzair is a software engineer pivoting into product, strategy and BizOps while do
 
 | Slug | Class | Wave | Kind |
 |---|---|---|---|
-| `affordable-housing-db` | CIS 9340 Database Management Systems | 1 | Interactive explorer of the team's database |
+| `affordable-housing-db` | CIS 9340 Database Management Systems | 1 | Case study: interactive tour of the team's database |
+| `normalization-checker` | CIS 9340 Database Management Systems | 2 | Interactive tool: keys, normal form and BCNF split for any table |
 | `nvidia-earnings-narrative` | BUS 9558 Strategic Business Communication | 1 | Mostly static case-study timeline |
 | `it-bet-evaluator` | CIS 9000 IT Strategy | 2 | Interactive tool anyone can use on any company |
+| `thredup-it-strategy` | CIS 9000 IT Strategy | 2 | Case study: the team's ThredUp review, read-only |
 | `message-map-builder` | BUS 9558 Strategic Business Communication | 2 | Interactive tool anyone can use |
 
 Each wave ships together and gets its own LinkedIn post. Wave 1 target: end of December 2026 / early January 2027. Build tools one at a time; ask Uzair for each tool's source material when starting it. Audience, in order: product hiring managers, strategy/BizOps and consulting people, Baruch and Drexel classmates and alumni. Most visitors arrive from LinkedIn and give a page about a minute, so every tool must show something useful before asking for input.
 
-## Status (updated 2026-12-13)
+## Status (updated 2026-12-13, night)
 
-Branch `wave-1-tools`. Wave 2 is built on it too, uncommitted. Not merged; nothing is live yet.
+Branch `wave-1-tools`, pushed to origin. Not merged to `main`; nothing is live. All checks pass: lint, typecheck, 498 Vitest, 94 Playwright (the Playwright run includes a production build).
 
-**Done**
-- Shared groundwork: `src/content/fall-2026.ts` (takeaways, teams, tool registry), `ClassToolPage` frame, metadata and OG helpers in `src/components/tools/`. No-dependency export in `src/components/tools/export/`: CSV, SVG → PNG (with system-font fallback), PDF via the print dialog (`print.ts` plus a print block in `globals.css` that prints one element on white paper), and `wrap.ts` for SVG text. Share links in `src/components/tools/share/url-state.ts`: state in the URL fragment, decoded through zod. Sibling links use `toolPreset(slug, preset)` → `?preset=`.
-- `nvidia-earnings-narrative` (wave 1): built, tested, reviewed by Uzair. Now links to the Message Map Builder's NVIDIA preset.
-- `affordable-housing-db` (wave 1): built and tested. Uzair has viewed it running; copy review still pending.
-- `it-bet-evaluator` (wave 2): built and tested. Opens on the ThredUp report; quick mode, three skippable lenses, flags with reasons, CIO questions, share link, PNG and PDF.
-- `message-map-builder` (wave 2): built and tested. Sunnylake (crisis mode on), NVIDIA and Blank presets; ten check rules; map and talking-points views; share link, PNG and PDF.
+Each class now has one **case study** (the team's own work, read-only) and one **tool** (works on the visitor's own input):
+
+| Class | Case study | Tool |
+|---|---|---|
+| CIS 9340 | `affordable-housing-db` (Affordable Housing Database) | `normalization-checker` |
+| CIS 9000 | `thredup-it-strategy` | `it-bet-evaluator` |
+| BUS 9558 | `nvidia-earnings-narrative` | `message-map-builder` |
+
+Each case study ends with a "Run it yourself" link into its tool via `?preset=`. Registry: `classTools` in `src/content/fall-2026.ts` (fields `kind`, `date`, `wave`; `Course.term`).
+
+**Done this session**
+- Layout polish pass on the tool frame and the four original tools (ERD full width, 2-column flags/checks, phone scroll hints).
+- `/tools` index (`src/components/tools/tools-index.tsx`): grouped by semester; one column per class, case study row above tool row, aligned with CSS subgrid; cards read "Title · Case study / Tool"; summary "3 case studies · 3 tools · 3 classes". `tools` in `track.ts` is now derived from `classTools`, so Tools shows in the nav, sitemap and homepage track section.
+- Font weights +20% site-wide (`--font-weight-*` in `globals.css`; Satoshi and JetBrains Mono are variable). Fixed the NVIDIA "The part I presented" pill wrapping that this caused.
+- ThredUp split: case study `thredup-it-strategy` owns the intro, sources and "Our call" verdicts; the evaluator opens with inputs showing and ThredUp as an example (`?preset=thredup|blank`). Report and heatmap moved to `src/components/tools/it-bet/`.
+- CIS 9340 split: housing explorer retitled and marked a case study; new Normalization Checker (logic in `src/content/tools/normalization-checker.ts`: closure, candidate keys, 2NF/3NF/BCNF violations with explanations, BCNF decomposition, lost-dependency check; form-row input; presets Property draft, Unit table, Rent ledger, Caseworker assignment; share link, PDF). Uzair chose form-row input and wave 2.
+- All six one-line descriptions shortened (they also feed page subtitles, OG cards and meta descriptions).
 
 **Next**
-1. Uzair reviews copy and judgement calls: housing DB copy; the ThredUp 0–3 scores and lens answers (drafted by Claude from the final deck, see that tool's CLAUDE.md); the Sunnylake and NVIDIA preset wording; the "Where the takeaways show up" lines for both wave 2 tools.
-2. Polish pass across all four tools together.
-3. Publish: add the tools to `tools` in `src/content/track.ts` (newest first), rewrite `trackCopy.tools.body`, then update the tests that assert the collections are empty (`track.test.ts`, `og-images.test.tsx`, `track-item-pages.test.tsx`, `e2e/track.spec.ts`, `e2e/routes.spec.ts` nav check). Decide whether waves 1 and 2 ship as one release or two LinkedIn posts.
+1. Uzair reviews copy and judgement calls:
+   - `/tools` headline: "One shippable tool per class." no longer matches (case study + tool per class). Uzair hasn't decided on new wording.
+   - Normalization Checker: `explain()` wording, the two made-up presets, the "Where the takeaways show up" lines.
+   - ThredUp case study "Where the takeaways show up" lines; ThredUp 0–3 scores and lens answers (see `it-bet-evaluator/CLAUDE.md`).
+   - Housing DB copy; Sunnylake and NVIDIA preset wording.
+   - Whether to credit Kinjal Prajapati (on the CIS 9000 midterm, not the final deck).
+   - Ross & Weill's six decisions and Piccoli's four barriers against the course readings.
+2. Real publish dates: every `classTools` entry has the placeholder `date: "2026-12-13"`.
+3. Decide release shape: waves 1 and 2 as one release or two LinkedIn posts. Wave 1 is now the two original case studies (housing, NVIDIA); wave 2 is the three tools plus the ThredUp case study.
 4. Open a PR to `main`; merging deploys to production.
+
+**Source material (Google Drive, read with the Drive connector; never commit):**
+- ThredUp final deck `1zGmVsHbwwSGPPu7J54pUi_gVJ2HOzLqMMmbkXD2omnU`, midterm report `1i0U5eo_29HBMZvFVNYGfJ0lOnrHIEbySMV5NTDPl6vc`.
+- Sunnylake group deck `1w0HL42F_DACiuCB5w0plkbwAbql2fHqw`, overview/DoD-style memo `1JbbYLM_3wZ7SiUJWRVswfT9Ek_g_lgStmgPOpxxLbj8`, CEO talking points in iCloud `Baruch/Classes/BUS9558/Assignments/Sunnylake_CEO_Talking_Points.docx` (Uzair approved its use).
+- Uzair's rule: don't guess source files; ask for them.
 
 **Untracked on purpose:** `.serena/`, `CONTACT-FORM-FIX.md`.
 
