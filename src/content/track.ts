@@ -48,8 +48,8 @@ export const speaking: TrackItem[] = [];
 
 export const trackCopy = {
   section: {
-    heading: "The MBA track, in public.",
-    body: "Evenings are an MBA at Baruch's Zicklin School. Every class ends in a deliverable, so each one ends in something shippable instead — a small consulting tool — and the workshops, panels, and case competitions get written up after the fact. Both land here when they land.",
+    heading: "The MBA, built in public.",
+    body: "Evenings are a part-time MBA at Baruch's Zicklin School. Each class gets a case study of our team's work and a tool you can try on your own problem.",
   },
   tools: {
     heading: "One shippable tool per class.",

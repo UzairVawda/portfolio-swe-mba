@@ -26,8 +26,8 @@ export default function HomePage() {
       <SkillsSection />
       <EducationSection />
       <InterestsSection />
-      <ContactSection />
       <TrackSection />
+      <ContactSection />
     </>
   );
 }

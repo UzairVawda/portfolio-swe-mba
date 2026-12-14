@@ -1,16 +1,15 @@
-// The home page's summary of the MBA track: what it is, the most recent few
-// items, and the way into both galleries. The recency logic is proved against
-// fixtures — both real collections are empty today, so asserting "newest
-// first" against them would pass vacuously.
+// The home page's strip into the MBA track: one card per class, each linking
+// to that class's case study and tool. Which classes show is proved against
+// fixtures; the rendered strip is checked against the real registry.
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { TrackSection, recentItems } from "@/components/sections/track";
+import { TrackSection, stripClasses } from "@/components/sections/track";
+import { classTools, courses, type ClassTool } from "@/content/fall-2026";
 import { eyebrow } from "@/content/sections";
-import { speaking, tools, trackCopy } from "@/content/track";
-import type { TrackItem } from "@/content/track";
-import { routes } from "@/lib/routes";
+import { trackCopy } from "@/content/track";
+import { routes, toolItem } from "@/lib/routes";
 
 function parse(markup: string): HTMLElement {
   const host = document.createElement("div");
@@ -18,51 +17,63 @@ function parse(markup: string): HTMLElement {
   return host;
 }
 
-function item(slug: string, date: string): TrackItem {
-  return { slug, title: `Item ${slug}`, date, blurb: `Blurb ${slug}` };
+function tool(
+  slug: string,
+  course: ClassTool["course"],
+  kind: ClassTool["kind"],
+  date = "2026-12-01",
+): ClassTool {
+  const base = classTools[0];
+  return { ...base, slug, course, kind, date, title: `Title ${slug}` };
 }
 
-describe("recentItems", () => {
-  it("returns nothing while both collections are empty", () => {
-    expect(recentItems([], [], 4)).toEqual([]);
+describe("stripClasses", () => {
+  it("returns nothing when there are no tools", () => {
+    expect(stripClasses([])).toEqual([]);
   });
 
-  it("interleaves both collections newest first", () => {
-    const result = recentItems(
-      [item("a", "2026-01-10"), item("c", "2026-03-01")],
-      [item("b", "2026-02-14")],
-      4,
-    );
-    expect(result.map((i) => i.slug)).toEqual(["c", "b", "a"]);
+  it("puts each class's case study before its tool", () => {
+    const [group] = stripClasses([
+      tool("t", "CIS 9000", "interactive"),
+      tool("c", "CIS 9000", "case-study"),
+    ]);
+    expect(group.tools.map((t) => t.kind)).toEqual(["case-study", "interactive"]);
   });
 
-  it("caps the list at the limit, keeping the newest", () => {
-    const result = recentItems(
-      [item("old", "2024-01-01"), item("new", "2026-06-01")],
-      [item("mid", "2025-01-01")],
-      2,
-    );
-    expect(result.map((i) => i.slug)).toEqual(["new", "mid"]);
+  it("caps the strip at the limit", () => {
+    const list = [
+      tool("a", "CIS 9000", "interactive"),
+      tool("b", "CIS 9340", "interactive"),
+      tool("c", "BUS 9558", "interactive"),
+    ];
+    expect(stripClasses(list, 2)).toHaveLength(2);
   });
 
-  it("does not mutate the collections it is given", () => {
-    const toolsIn = [item("a", "2024-01-01"), item("b", "2026-01-01")];
-    recentItems(toolsIn, [], 4);
-    expect(toolsIn.map((i) => i.slug)).toEqual(["a", "b"]);
+  it("only shows the newest semester", () => {
+    const original = courses["CIS 9340"].term;
+    courses["CIS 9340"].term = "Spring 2026";
+    try {
+      const result = stripClasses([
+        tool("new", "CIS 9000", "interactive", "2026-12-01"),
+        tool("old", "CIS 9340", "interactive", "2026-05-01"),
+      ]);
+      expect(result.map((g) => g.course.code)).toEqual(["CIS 9000"]);
+    } finally {
+      courses["CIS 9340"].term = original;
+    }
   });
 });
 
 describe("TrackSection", () => {
   const dom = parse(renderToStaticMarkup(<TrackSection />));
+  const expected = stripClasses(classTools);
 
-  it("anchors at #track and is the track section the page order expects", () => {
+  it("anchors at #track", () => {
     const section = dom.querySelector("[data-testid='section-track']");
-    expect(section).not.toBeNull();
     expect(section?.getAttribute("id")).toBe("track");
   });
 
   it("takes its eyebrow numeral from the section manifest", () => {
-    // Never hardcoded: the ladder renumbers itself when a section moves.
     expect(dom.textContent).toContain(eyebrow("track"));
   });
 
@@ -71,36 +82,33 @@ describe("TrackSection", () => {
     expect(dom.textContent).toContain(trackCopy.section.body);
   });
 
-  it("links into both galleries even while they are empty", () => {
-    // Someone reading this block has the context for an empty gallery; a
-    // top-level nav click does not, which is why the gating differs.
-    const toolsLink = dom.querySelector("[data-testid='track-link-tools']");
-    const speakingLink = dom.querySelector(
-      "[data-testid='track-link-speaking']",
-    );
-    expect(toolsLink?.getAttribute("href")).toBe(routes.tools);
-    expect(speakingLink?.getAttribute("href")).toBe(routes.speaking);
-  });
-
-  it("lists one row per published item and no ghost rows", () => {
-    const rows = dom.querySelectorAll("[data-testid='track-recent-item']");
-    const expected = recentItems(tools, speaking, 4);
-    expect(rows).toHaveLength(expected.length);
-    expect(Array.from(rows).map((r) => r.textContent)).toEqual(
-      expected.map((i) => expect.stringContaining(i.title)),
+  it("renders one card per class, at most three", () => {
+    const cards = dom.querySelectorAll("[data-testid='track-class']");
+    expect(cards.length).toBe(expected.length);
+    expect(cards.length).toBeLessThanOrEqual(3);
+    expect(Array.from(cards).map((c) => c.getAttribute("data-course"))).toEqual(
+      expected.map((g) => g.course.code),
     );
   });
 
-  it("promises nothing that has not shipped", () => {
-    expect(dom.textContent ?? "").not.toMatch(
-      /coming soon|stay tuned|watch this space|check back/i,
+  it("links every card's items to their tool pages", () => {
+    const hrefs = Array.from(
+      dom.querySelectorAll("[data-testid='track-class-link']"),
+    ).map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(
+      expected.flatMap((g) => g.tools.map((t) => toolItem(t.slug))),
     );
   });
 
-  it("carries no link into the retired MBA tree", () => {
+  it("links to the full index", () => {
+    const link = dom.querySelector("[data-testid='track-link-tools']");
+    expect(link?.getAttribute("href")).toBe(routes.tools);
+  });
+
+  it("does not link to Speaking while it is empty", () => {
     const hrefs = Array.from(dom.querySelectorAll("a")).map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs.every((href) => !href?.startsWith("/mba"))).toBe(true);
+    expect(hrefs).not.toContain(routes.speaking);
   });
 });

@@ -12,7 +12,7 @@ describe("section manifest", () => {
 
   it("formats an eyebrow as NN · Label", () => {
     expect(eyebrow("about")).toBe("01 · About");
-    expect(eyebrow("contact")).toBe("07 · Let's talk");
+    expect(eyebrow("contact")).toBe("08 · Let's talk");
   });
 
   it("renders the whole ladder, in order, exactly as the page reads it", () => {
@@ -29,8 +29,8 @@ describe("section manifest", () => {
       "04 · Skills",
       "05 · Education & Certifications",
       "06 · Off-screen",
-      "07 · Let's talk",
-      "08 · What's next",
+      "07 · MBA track",
+      "08 · Let's talk",
     ]);
   });
 
