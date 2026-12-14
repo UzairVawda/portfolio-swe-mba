@@ -145,6 +145,11 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+    /* The site header is sticky: h-16 plus a 1px bottom border. On client
+       navigation Next calls scrollIntoView() on the new page, which lands
+       the page top under the header unless this space is reserved. Also
+       keeps #anchor targets clear of the header. */
+    scroll-padding-top: calc(4rem + 1px);
   }
   @media (prefers-reduced-motion: reduce) {
     html {
