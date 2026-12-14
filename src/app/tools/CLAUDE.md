@@ -40,6 +40,7 @@ Each case study ends with a "Run it yourself" link into its tool via `?preset=`.
 - All six one-line descriptions shortened (they also feed page subtitles, OG cards and meta descriptions).
 
 **Next**
+0. **Bug, start here:** clicking "Tools" in the nav lands on `/tools` scrolled slightly down, so the top of the h1 ("One shippable tool per class.") is hidden under the sticky header. Seen in Firefox on 2026-12-13 after the top padding was cut to `pt-6 sm:pt-8` in `tools-index.tsx`. Suspects: scroll restoration or a hash/anchor offset on client navigation, `scroll-behavior: smooth` on `html`, or the sticky header overlapping now that the padding is smaller (check whether other pages need `scroll-margin-top` / `scroll-padding-top`). Reproduce from another page via the nav link, not a reload.
 1. Uzair reviews copy and judgement calls:
    - `/tools` headline: "One shippable tool per class." no longer matches (case study + tool per class). Uzair hasn't decided on new wording.
    - Normalization Checker: `explain()` wording, the two made-up presets, the "Where the takeaways show up" lines.
