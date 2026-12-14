@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ClassToolPage } from "@/components/tools/class-tool-page";
 import { classToolMetadata } from "@/components/tools/class-tool-meta";
 import {
@@ -6,6 +8,7 @@ import {
   prices,
   steps,
 } from "@/content/tools/nvidia-earnings-narrative";
+import { toolPreset } from "@/lib/routes";
 
 import { NarrativeTimeline } from "./_components/narrative-timeline";
 import { PriceChart } from "./_components/price-chart";
@@ -41,6 +44,13 @@ export default function NvidiaEarningsNarrativePage() {
         <div className="flex max-w-3xl flex-col gap-3 border-l-2 border-signal pl-6" data-testid="nvda-lesson">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal">The lesson</p>
           <p className="text-pretty text-lg leading-relaxed">{narrative.lesson}</p>
+          <Link
+            href={toolPreset("message-map-builder", "nvidia")}
+            data-testid="nvda-message-map"
+            className="w-fit text-signal underline-offset-4 hover:underline"
+          >
+            See NVIDIA&apos;s message as a message map →
+          </Link>
         </div>
 
         <p className="text-xs text-muted-foreground" data-testid="nvda-disclaimer">

@@ -149,3 +149,40 @@
     }
   }
 }
+
+/* ------------------------------------------------------------ */
+/* Class-tool PDF export (src/components/tools/export/print.ts). */
+/* Prints one element on white paper, whatever the theme.        */
+/* ------------------------------------------------------------ */
+@media print {
+  html.print-one,
+  html.print-one.dark {
+    --ground: #ffffff;
+    --surface: #ffffff;
+    --tint: #eef2ee;
+    --ink: #0c1310;
+    --muted-ink: #4a544d;
+    --rule: #c9d4cc;
+    --rule-strong: #9fb3a6;
+    --signal: #1b6b4a;
+    --destructive: #b3123a;
+    color-scheme: light;
+  }
+  html.print-one body {
+    background: #ffffff;
+  }
+  /* Drop everything that is neither the printed element, inside it, nor one
+     of its ancestors, so no hidden content leaves blank pages behind. */
+  html.print-one body *:not([data-print-root], [data-print-root] *, :has([data-print-root])) {
+    display: none !important;
+  }
+  html.print-one body :has([data-print-root]) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    min-height: 0 !important;
+  }
+  html.print-one [data-print-hide] {
+    display: none !important;
+  }
+}

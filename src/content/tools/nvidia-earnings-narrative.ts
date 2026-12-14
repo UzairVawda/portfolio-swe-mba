@@ -41,7 +41,7 @@ export type Step = {
 /** [ISO date, NVDA close, Nasdaq Composite close], oldest first. */
 export type PriceRow = readonly [string, number, number];
 
-const src = {
+export const src = {
   release: {
     label: "NVIDIA Q2 FY27 press release",
     href: "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2027",

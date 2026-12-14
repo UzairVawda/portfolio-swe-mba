@@ -17,18 +17,20 @@ Each wave ships together and gets its own LinkedIn post. Wave 1 target: end of D
 
 ## Status (updated 2026-12-13)
 
-Branch `wave-1-tools`. Not merged; nothing is live yet.
+Branch `wave-1-tools`. Wave 2 is built on it too, uncommitted. Not merged; nothing is live yet.
 
 **Done**
-- Shared groundwork: `src/content/fall-2026.ts` (takeaways, teams, tool registry), `ClassToolPage` frame, metadata and OG helpers in `src/components/tools/`, shared PNG/CSV export in `src/components/tools/export/` (no library). `/tools/[slug]` skips slugs that have their own folder.
-- `nvidia-earnings-narrative` (wave 1): built, tested, reviewed by Uzair. See its CLAUDE.md for what was dropped from the deck and why.
-- `affordable-housing-db` (wave 1): built and tested (ERD, normalization stepper, sql.js Ask tab with 7 presets). Uzair has viewed it running; copy review still pending.
+- Shared groundwork: `src/content/fall-2026.ts` (takeaways, teams, tool registry), `ClassToolPage` frame, metadata and OG helpers in `src/components/tools/`. No-dependency export in `src/components/tools/export/`: CSV, SVG → PNG (with system-font fallback), PDF via the print dialog (`print.ts` plus a print block in `globals.css` that prints one element on white paper), and `wrap.ts` for SVG text. Share links in `src/components/tools/share/url-state.ts`: state in the URL fragment, decoded through zod. Sibling links use `toolPreset(slug, preset)` → `?preset=`.
+- `nvidia-earnings-narrative` (wave 1): built, tested, reviewed by Uzair. Now links to the Message Map Builder's NVIDIA preset.
+- `affordable-housing-db` (wave 1): built and tested. Uzair has viewed it running; copy review still pending.
+- `it-bet-evaluator` (wave 2): built and tested. Opens on the ThredUp report; quick mode, three skippable lenses, flags with reasons, CIO questions, share link, PNG and PDF.
+- `message-map-builder` (wave 2): built and tested. Sunnylake (crisis mode on), NVIDIA and Blank presets; ten check rules; map and talking-points views; share link, PNG and PDF.
 
 **Next**
-1. Uzair reviews the housing DB copy ("Where the takeaways show up", design-decision panel, normalization notes).
-2. Publish wave 1: add both tools to `tools` in `src/content/track.ts` (newest first), rewrite `trackCopy.tools.body`, then update the tests that assert the collections are empty (`track.test.ts`, `og-images.test.tsx`, `track-item-pages.test.tsx`, `e2e/track.spec.ts`, `e2e/routes.spec.ts` nav check).
-3. Open a PR from `wave-1-tools` to `main`; merging deploys to production.
-4. Wave 2: `it-bet-evaluator` (needs ThredUp decks) and `message-map-builder` (needs Sunnylake talking points and memo; add the NVIDIA preset and link it from the NVIDIA page).
+1. Uzair reviews copy and judgement calls: housing DB copy; the ThredUp 0–3 scores and lens answers (drafted by Claude from the final deck, see that tool's CLAUDE.md); the Sunnylake and NVIDIA preset wording; the "Where the takeaways show up" lines for both wave 2 tools.
+2. Polish pass across all four tools together.
+3. Publish: add the tools to `tools` in `src/content/track.ts` (newest first), rewrite `trackCopy.tools.body`, then update the tests that assert the collections are empty (`track.test.ts`, `og-images.test.tsx`, `track-item-pages.test.tsx`, `e2e/track.spec.ts`, `e2e/routes.spec.ts` nav check). Decide whether waves 1 and 2 ship as one release or two LinkedIn posts.
+4. Open a PR to `main`; merging deploys to production.
 
 **Untracked on purpose:** `.serena/`, `CONTACT-FORM-FIX.md`.
 
@@ -78,7 +80,7 @@ Copy is first person, plain language, short sentences. Uzair has CSM and CSPO ce
 ## Course content (source for `src/content/fall-2026.ts`)
 
 ### CIS 9000 — IT Strategy
-Team: Baxter Norman, Guadlaiupe Torres, Uzair Vawda
+Team: Baxter Norman, Guadalupe Torres, Uzair Vawda
 
 1. **IT creates value only when it changes how the business works.** Technology alone is rarely an advantage. Piccoli defines an information system as technology plus people, processes and structure; the value comes from the change, not the purchase.
    - Proof points: Carr's "IT Doesn't Matter" vs. Andreessen's "software is eating the world." Zara wins on fast, data-driven fulfillment, not on its systems. Capital One treats cloud as a qualifier and wins on in-house engineering and agile product teams.

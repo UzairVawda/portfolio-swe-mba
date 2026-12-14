@@ -49,6 +49,6 @@ Live stock data, other companies, export (the page itself is the shareable thing
 ## Open questions
 
 - ~~Which events and quarters~~ Decided: the deck covers only Q2 FY27, so the page is one earnings cycle in five steps (run-up, release, call, next day, what stayed open).
-- Link to the Message Map Builder's NVIDIA preset: add it in Wave 2 once that tool exists. No link to an unbuilt page.
+- ~~Link to the Message Map Builder's NVIDIA preset~~ Done: under "The lesson", via `toolPreset`.
 - Dropped from the deck as unsourced or contradicted: the ~$104B Q3 estimate, "about fifteen straight beats", "second-largest one-day gain ever", Morgan Stanley top pick, the "$150B September buyback" (the cited article describes an $80B authorization from May), and the chart's −5.0% / −4.6% labels (not reproducible from daily closes).
 - ~~Whether teammates' sections get labelled~~ Decided: only Uzair's Q2 FY27 node is labelled; teammates are credited in the Team section.

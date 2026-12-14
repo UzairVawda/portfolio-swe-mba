@@ -60,5 +60,7 @@ AI rewriting or feedback, saving maps to an account, collaboration.
 
 ## Open questions
 
-- Content for the NVIDIA and Sunnylake presets (from the team deck, talking points and memo).
-- ~~Whether to cite *The Leader as Communicator*~~ Decided: cite it (Mai & Akerson). Confirm with Uzair which ideas it is credited for.
+- ~~Preset content~~ Done. Sunnylake comes from Uzair's CEO talking points and the group's one-page overview (which is the DoD-style memo), plus the group deck for stakeholders. The contractor and the IT head are never named. NVIDIA comes from the figures already sourced on the NVIDIA page.
+- ~~Mai & Akerson~~ Decided: a general course-reading credit at the foot of the page.
+- The case is credited to Eisenmann, "When Hackers Turn to Blackmail" (HBR, 2009), and summarised in two sentences of our own.
+- Check rules are heuristics (preamble list, 5-letter stems for carry-through, a 22-term jargon list). Tune them if they misfire on real maps.

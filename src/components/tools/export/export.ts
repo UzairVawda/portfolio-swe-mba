@@ -38,7 +38,13 @@ export async function downloadSvgAsPng(svg: SVGSVGElement, filename: string, sca
   const target = [clone, ...clone.querySelectorAll("*")];
   source.forEach((el, i) => {
     const style = getComputedStyle(el);
-    for (const prop of PAINT) (target[i] as SVGElement).style.setProperty(prop, style.getPropertyValue(prop));
+    for (const prop of PAINT) {
+      let value = style.getPropertyValue(prop);
+      // Web fonts don't load inside an SVG drawn as an image, so give each
+      // stack a system fallback instead of the browser's default serif.
+      if (prop === "font-family") value += /mono/i.test(value) ? ", ui-monospace, Menlo, monospace" : ", ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif";
+      (target[i] as SVGElement).style.setProperty(prop, value);
+    }
   });
   const { width, height } = svg.viewBox.baseVal;
   clone.setAttribute("width", String(width));

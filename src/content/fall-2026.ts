@@ -35,7 +35,7 @@ export const courses: Record<CourseCode, Course> = {
   "CIS 9000": {
     code: "CIS 9000",
     name: "IT Strategy",
-    team: ["Baxter Norman", "Guadlaiupe Torres", "Uzair Vawda"],
+    team: ["Baxter Norman", "Guadalupe Torres", "Uzair Vawda"],
     takeaways: [
       {
         headline: "IT creates value only when it changes how the business works.",

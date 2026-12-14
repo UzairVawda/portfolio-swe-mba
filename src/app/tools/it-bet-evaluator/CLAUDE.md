@@ -4,7 +4,7 @@ Read `../CLAUDE.md` first for shared rules, the page template and the course tak
 
 - **Route:** `/tools/it-bet-evaluator`
 - **Wave:** 2
-- **Team credit:** Baxter Norman, Guadlaiupe Torres, Uzair Vawda (the ThredUp preset comes from our team consulting project)
+- **Team credit:** Baxter Norman, Guadalupe Torres, Uzair Vawda (the ThredUp preset comes from our team consulting project)
 
 ## What it is
 
@@ -59,5 +59,7 @@ AI autofill of a company's goals and initiatives, accounts or saved history, com
 
 ## Open questions
 
-- Final list of ThredUp goals and initiatives (from the decks).
-- Confirm the wording of the six decisions and Piccoli's barrier types against the course readings.
+- ~~Final list of ThredUp goals and initiatives~~ Done, from the final deck (Dec 1, 2026) and the midterm report: 4 goals, 6 initiatives, matching the deck's invest / test / defer tiers. Each card shows "Our call" from the deck.
+- **Needs Uzair's review:** the 0–3 scores, change/barrier answers, hidden-cost ratings and decision ownership are Claude's reading of the deck, not team numbers. Decisions 3 and 5 are "unclear" on purpose: the deck says pilots are owned jointly by IT and operations with finance checking ROI, but doesn't say who sets company-wide capabilities or risk appetite.
+- Ross & Weill's six decisions are worded from "Six IT Decisions Your IT People Shouldn't Make" (HBR, 2002); Piccoli's barriers are IT resources, complementary resources, IT project and preemption. Confirm both against the course readings.
+- Team credit: the midterm report also lists Kinjal Prajapati, who isn't on the final deck. Ask Uzair whether to credit them.
