@@ -201,7 +201,7 @@ export const classTools: ClassTool[] = [
   {
     slug: "it-bet-evaluator",
     course: "CIS 9000",
-    title: "IT Bet Evaluator",
+    title: "CIO Question Builder",
     description:
       "Check whether a company's IT bets fit its strategy.",
     kind: "interactive",

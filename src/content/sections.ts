@@ -21,7 +21,7 @@ export type SectionId = (typeof sectionOrder)[number];
 export const sectionLabel: Record<SectionId, string> = {
   about: "About",
   experience: "Experience",
-  work: "Work",
+  work: "Projects",
   skills: "Skills",
   education: "Education & Certifications",
   interests: "Off-screen",

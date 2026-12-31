@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 test.describe("nav scroll position", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("Tools nav link from a scrolled page shows the whole h1", async ({ page }) => {
+  test("Coursework nav link from a scrolled page shows the whole h1", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
 

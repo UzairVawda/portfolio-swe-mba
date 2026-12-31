@@ -4,7 +4,7 @@ import { ToolsIndex } from "@/components/tools/tools-index";
 import { trackCopy } from "@/content/track";
 
 export const metadata: Metadata = {
-  title: "Tools",
+  title: "Coursework",
   description: trackCopy.tools.body,
 };
 

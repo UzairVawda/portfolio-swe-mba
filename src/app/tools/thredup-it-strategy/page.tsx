@@ -30,7 +30,7 @@ export default function ThredupItStrategyPage() {
           <p className="text-sm text-muted-foreground">
             I scored our final recommendations with the{" "}
             <Link href={toolItem("it-bet-evaluator")} className="text-signal underline-offset-4 hover:underline">
-              IT Bet Evaluator
+              CIO Question Builder
             </Link>
             : the goals and bets come from our deck. Company facts:{" "}
             {thredupSources.map((s, i) => (

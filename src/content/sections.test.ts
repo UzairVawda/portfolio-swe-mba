@@ -25,7 +25,7 @@ describe("section manifest", () => {
     expect(sectionOrder.map(eyebrow)).toEqual([
       "01 · About",
       "02 · Experience",
-      "03 · Work",
+      "03 · Projects",
       "04 · Skills",
       "05 · Education & Certifications",
       "06 · Off-screen",

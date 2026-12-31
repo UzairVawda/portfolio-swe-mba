@@ -118,12 +118,11 @@ export function ToolsIndex({
                   >
                     <h3
                       id={`class-${slugify(course.code)}`}
-                      className="flex flex-col gap-1 px-1 pt-1"
+                      className="px-1 pt-1 text-base font-medium leading-snug tracking-tight"
                     >
-                      <span className="font-mono text-xs uppercase tracking-[0.16em] text-signal">
-                        {course.code} · team of {course.team.length}
-                      </span>
-                      <span className="text-base font-medium leading-snug tracking-tight">{course.name}</span>
+                      <span className="text-signal">{course.code}</span>
+                      <span className="text-muted-foreground"> · </span>
+                      {course.name}
                     </h3>
                     <ul className="grid gap-3 lg:contents">
                       {classList.map((tool) => (

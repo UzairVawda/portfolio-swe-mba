@@ -1,4 +1,4 @@
-// The nav is flat: Work, Tools, Speaking, About, Contact are peers, and there
+// The nav is flat: Projects, Coursework, Speaking, About, Contact are peers, and there
 // is no MBA hub. Two things are worth locking down here. First, that the
 // gallery entries are gated on their collections actually having something in
 // them — a nav entry leading to an empty page is worse than no nav entry.
@@ -23,28 +23,28 @@ const empty = { tools: 0, speaking: 0 };
 describe("navLinks", () => {
   it("omits both galleries while both collections are empty", () => {
     expect(navLinks(empty).map((link) => link.label)).toEqual([
-      "Work",
+      "Projects",
       "About",
       "Contact",
     ]);
   });
 
-  it("adds Tools once tools exist, and only Tools", () => {
+  it("adds Coursework once tools exist, and only Coursework", () => {
     const labels = navLinks({ tools: 1, speaking: 0 }).map((l) => l.label);
-    expect(labels).toEqual(["Work", "Tools", "About", "Contact"]);
+    expect(labels).toEqual(["Projects", "Coursework", "About", "Contact"]);
   });
 
   it("adds Speaking once talks exist, and only Speaking", () => {
     const labels = navLinks({ tools: 0, speaking: 3 }).map((l) => l.label);
-    expect(labels).toEqual(["Work", "Speaking", "About", "Contact"]);
+    expect(labels).toEqual(["Projects", "Speaking", "About", "Contact"]);
   });
 
-  it("orders the full nav Work · Tools · Speaking · About · Contact", () => {
+  it("orders the full nav Projects · Coursework · Speaking · About · Contact", () => {
     // The galleries sit next to the work, not after the personal sections.
     const links = navLinks({ tools: 2, speaking: 2 });
     expect(links.map((l) => l.label)).toEqual([
-      "Work",
-      "Tools",
+      "Projects",
+      "Coursework",
       "Speaking",
       "About",
       "Contact",

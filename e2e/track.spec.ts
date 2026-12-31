@@ -10,7 +10,7 @@ const GALLERIES = [
   {
     path: "/tools",
     testId: "page-tools",
-    title: "Tools",
+    title: "Coursework",
     copy: trackCopy.tools,
     items: tools,
   },
