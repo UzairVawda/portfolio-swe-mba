@@ -4,7 +4,7 @@ import { evaluate, thredup } from "../src/content/tools/it-bet-evaluator";
 
 const PATH = "/tools/it-bet-evaluator";
 
-test.describe("IT bet evaluator", () => {
+test.describe("CIO Question Builder", () => {
   test("opens as a tool: inputs showing, ThredUp loaded as the example", async ({ page }) => {
     const response = await page.goto(PATH);
     expect(response?.ok()).toBe(true);

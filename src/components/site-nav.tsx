@@ -7,11 +7,11 @@ import { RESUME_DOWNLOAD_NAME, routes } from "@/lib/routes";
 
 export type NavLink = { href: string; label: string; testId: string };
 
-// Flat: Work · Tools · Speaking · About · Contact, all peers. No MBA hub and
+// Flat: Projects · Coursework · Speaking · About · Contact, all peers. No MBA hub and
 // no dropdown — the MBA work sits alongside the engineering work, which is
 // also why this component no longer takes a `variant`.
 //
-// Tools and Speaking appear only once they have something in them. A nav
+// Coursework and Speaking appear only once they have something in them. A nav
 // entry leading to an empty page is worse than no nav entry. Taking the
 // counts as an argument rather than reading the collections directly is what
 // makes both sides of that gate testable while both collections are empty.
@@ -20,10 +20,10 @@ export function navLinks(counts: {
   speaking: number;
 }): NavLink[] {
   return [
-    { href: routes.work, label: "Work", testId: "nav-work", show: true },
+    { href: routes.work, label: "Projects", testId: "nav-work", show: true },
     {
       href: routes.tools,
-      label: "Tools",
+      label: "Coursework",
       testId: "nav-tools",
       show: counts.tools > 0,
     },

@@ -1,4 +1,4 @@
-// IT Bet Evaluator: pressure-test a company's IT bets against its strategy.
+// CIO Question Builder: pressure-test a company's IT bets against its strategy.
 //
 // Everything the tool needs lives here: the shape of an evaluation, the zod
 // schema share links decode through, the rules that raise red flags, the
